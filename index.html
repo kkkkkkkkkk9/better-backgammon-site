@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Backgammon — Directions</title>
+<style>
+  :root{
+    --cream:#F0EBDD; --cream2:#F5F1E6; --ink:#1E1B18; --ink-soft:#4A443B;
+    --muted:#8A7A5C; --line:#E2DAC8; --orange:#E0883A;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;
+    --sans:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  header{padding:76px 0 6px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+  h1{font-size:clamp(34px,5vw,58px);line-height:1.03;letter-spacing:-0.025em;font-weight:800;margin:0 0 18px;max-width:18ch}
+  .lede{font-size:clamp(16px,2vw,19px);color:var(--ink-soft);max-width:64ch;margin:0}
+  .refrain{font-family:var(--mono);color:var(--orange);font-size:13px;letter-spacing:.02em;margin:24px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:42px 0 20px}
+  @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    background:var(--cream2);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease}
+  a.card:hover{transform:translateY(-4px);box-shadow:0 20px 44px -24px rgba(30,27,24,.55);border-color:#d8cdb4}
+  .thumb{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;padding:20px;position:relative}
+  .thumb img{width:100%;height:auto;border-radius:8px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.24))}
+  .cbody{padding:18px 20px 22px}
+  .vtag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h2{font-size:21px;letter-spacing:-0.02em;margin:7px 0 6px}
+  .cline{font-size:14px;color:var(--ink-soft);margin:0 0 13px;min-height:38px}
+  .lineage{font-family:var(--mono);font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:11px}
+  .open{margin-top:12px;font-weight:600;font-size:13.5px;color:var(--orange)}
+  /* thumb stages */
+  .s-warm{background:linear-gradient(160deg,#F3EAD5,#E7D6B4)}
+  .s-mono{background:linear-gradient(160deg,#F4EFE2,#EAE2CE)}
+  .s-dark{background:linear-gradient(160deg,#16283f,#0e1c31)}
+  .s-pastel{background:linear-gradient(160deg,#EEF3E2,#DCE7C6)}
+  .s-blush{background:linear-gradient(160deg,#FBEEDF,#F6D8BE)}
+  .s-object{background:linear-gradient(160deg,#FFFFFF,#EEF1F5)}
+  .s-serif{background:linear-gradient(160deg,#F4EFE2,#ECE4D1)}
+  .note{color:var(--muted);font-size:12.5px;font-family:var(--mono);padding:10px 0 90px;border-top:1px solid var(--line);margin-top:22px;line-height:1.7}
+  .feat-h{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 4px}
+  .feat-sub{font-size:15px;color:var(--ink-soft);margin:0 0 6px;max-width:60ch}
+  .badge{position:absolute;top:12px;left:12px;z-index:2;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--orange);padding:4px 9px;border-radius:999px;box-shadow:0 4px 10px -3px rgba(224,136,58,.7)}
+  .divider{border:0;border-top:1px solid var(--line);margin:44px 0 0}
+  .thumb.ui{padding:0;overflow:hidden}
+  .thumb.ui img{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:0;filter:none}
+  .badge.old{background:#8A7A5C;box-shadow:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="kicker">Better Backgammon · Landing-page directions</p>
+      <h1>Ten ways to tell one true story.</h1>
+      <p class="lede">One product — a curriculum that turns the engines' rollout truth into your intuition — explored across ten tasteful directions, each drawn from a different cluster of the reference sites. Every visual is hand-built (custom vector boards, diagrams, and illustrations); no app screenshots.</p>
+      <p class="refrain">The dice are luck. The moves aren't.</p>
+    </header>
+
+    <p class="feat-h">★ Built around the live drill</p>
+    <p class="feat-sub">These three put the product itself in the page — a real position, a multiple-choice move, and the engine's verdict on <em>why</em>. Click a move; the board reacts. This is the core loop.</p>
+    <div class="grid">
+      <a class="card" href="v8-drill.html">
+        <div class="thumb s-warm"><span class="badge">▶ live drill</span><img src="assets/boards/board-warm-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">H · See it work</span>
+          <h2>The product, playable</h2>
+          <p class="cline">The interactive drill is the hero. Guess the move, see exactly why. Warm &amp; clean.</p>
+          <div class="lineage">Screen Studio × Flighty</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+      <a class="card" href="v9-play.html">
+        <div class="thumb s-dark"><span class="badge">▶ live drill</span><img src="assets/boards/board-dark-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">I · Signal (play)</span>
+          <h2>Read the truth</h2>
+          <p class="cline">The live drill on a glowing dark stage. Same loop, Flighty's filmic dark treatment.</p>
+          <div class="lineage">Flighty</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+      <a class="card" href="v10-coach-play.html">
+        <div class="thumb s-pastel"><span class="badge">▶ live drill</span><img src="assets/boards/board-pastel-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">J · Coach (play)</span>
+          <h2>Your coach is watching</h2>
+          <p class="cline">The live drill with a friendly coach presenting it. Warm, playful, grown-up.</p>
+          <div class="lineage">Duolingo × Brilliant</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+    </div>
+
+    <hr class="divider">
+    <p class="feat-h">The seven story-led directions</p>
+
+    <div class="grid">
+
+      <a class="card" href="v1-truth-engine.html">
+        <div class="thumb s-warm"><img src="assets/boards/board-warm-opening.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">A · Truth Engine</span>
+          <h2>Engine-grade precision</h2>
+          <p class="cline">Monochrome, board-as-proof, mono equities. Speaks to experts immediately.</p>
+          <div class="lineage">Flighty × Figma × iA Writer</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v6-signal.html">
+        <div class="thumb s-dark"><img src="assets/boards/board-dark-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">F · Signal</span>
+          <h2>The truth, every move</h2>
+          <p class="cline">Dark stage, floating insight cards, claim→number→visual. Flighty's swarm, bespoke.</p>
+          <div class="lineage">Flighty</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v5-object.html">
+        <div class="thumb s-object"><img src="assets/boards/board-warm-opening.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">E · Object</span>
+          <h2>Craft you can feel</h2>
+          <p class="cline">The board as a physical object, huge whitespace, feeling before features.</p>
+          <div class="lineage">Things × Cultured Code</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v2-coach.html">
+        <div class="thumb s-blush"><img src="assets/boards/board-blush-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">B · Coach</span>
+          <h2>Warm & illustrated</h2>
+          <p class="cline">Friendly, gamified, a coach that finds your leaks. The getting-better funnel.</p>
+          <div class="lineage">Duolingo × Headspace</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v4-interactive.html">
+        <div class="thumb s-pastel"><img src="assets/boards/board-pastel-drill-hl.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">D · Interactive</span>
+          <h2>Learn by doing</h2>
+          <p class="cline">Pastel cards, a personified coach, every claim welded to a live position.</p>
+          <div class="lineage">Brilliant</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v3-reverent-craft.html">
+        <div class="thumb s-mono"><img src="assets/boards/board-mono-opening.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">C · Reverent Craft</span>
+          <h2>A serious study</h2>
+          <p class="cline">Editorial serif, canonical, calm. Mastery-as-identity for the connoisseur.</p>
+          <div class="lineage">Things × Tana × mymind</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+      <a class="card" href="v7-manifesto.html">
+        <div class="thumb s-serif"><img src="assets/boards/board-mono-drill.svg" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">G · Manifesto</span>
+          <h2>Philosophy first</h2>
+          <p class="cline">A two-word paradox, a values manifesto, one loud color break. Features come last.</p>
+          <div class="lineage">mymind × Tana</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+
+    </div>
+
+    <hr class="divider">
+    <p class="feat-h">Earlier iterations · kept for the archive</p>
+    <p class="feat-sub">The first-generation v1–v3, before the custom-visual rework — these still use the app screenshots. Preserved so nothing's lost and you can compare the evolution.</p>
+    <div class="grid">
+      <a class="card" href="v1a-original.html">
+        <div class="thumb ui"><span class="badge old">app UI · v1.0</span><img src="assets/board.png" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">A · Truth Engine (original)</span>
+          <h2>First draft</h2>
+          <p class="cline">The original engine-grade version, with app screenshots in phone frames.</p>
+          <div class="lineage">Flighty × Figma × iA Writer</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+      <a class="card" href="v2a-original.html">
+        <div class="thumb ui"><span class="badge old">app UI · v2.0</span><img src="assets/mistake.png" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">B · Coach (original)</span>
+          <h2>First draft</h2>
+          <p class="cline">The original coach version, before the illustrated rebuild.</p>
+          <div class="lineage">Duolingo × Headspace</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+      <a class="card" href="v3a-original.html">
+        <div class="thumb ui"><span class="badge old">app UI · v3.0</span><img src="assets/board.png" alt=""></div>
+        <div class="cbody">
+          <span class="vtag">C · Reverent Craft (original)</span>
+          <h2>First draft</h2>
+          <p class="cline">The original editorial version, with screenshots as framed plates.</p>
+          <div class="lineage">Things × Tana × mymind</div>
+          <div class="open">Open →</div>
+        </div>
+      </a>
+    </div>
+
+    <p class="note">All visuals hand-built — vector boards (5 themes) in assets/boards/, plus per-version illustrations, diagrams &amp; icons.<br>Analysis of the 16 reference sites in ../_analysis/ · positioning in ../_analysis/_BB_POSITIONING.md</p>
+  </div>
+</body>
+</html>

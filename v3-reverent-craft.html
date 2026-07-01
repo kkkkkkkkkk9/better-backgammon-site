@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Better Backgammon — A Study of the Oldest Game</title>
+<script>document.documentElement.className='js';</script>
+<style>
+  :root{
+    --cream:#F0EBDD;
+    --cream-2:#F5F1E6;
+    --wheat:#D9C9A3;
+    --orange:#E0883A;
+    --orange-deep:#C56E27;
+    --ink:#1E1B18;
+    --ink-soft:#4A443B;
+    --muted:#8A7A5C;
+    --line:#E2DAC8;
+    --gain:#4C6B1F;   /* equity gained / green */
+    --loss:#D8441C;   /* equity lost / red   */
+
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:18px;
+    line-height:1.7;
+    letter-spacing:0.005em;
+  }
+  ::selection{ background:var(--orange); color:#fff; }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 40px; }
+  .measure{ max-width:60ch; }
+
+  /* ---------- shared type ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.26em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  h1,h2,h3{ font-family:var(--serif); font-weight:400; letter-spacing:-0.018em; }
+  .lead{ color:var(--ink-soft); font-size:1.18rem; line-height:1.62; }
+  .mono{ font-family:var(--mono); }
+  em{ font-style:italic; }
+
+  /* ---------- CTA ---------- */
+  .cta{
+    display:inline-block;
+    font-family:var(--sans);
+    font-size:0.98rem;
+    letter-spacing:0.01em;
+    padding:16px 30px;
+    background:var(--ink);
+    color:var(--cream);
+    border-radius:100px;
+    text-decoration:none;
+    border:1px solid var(--ink);
+    transition:background .25s ease, color .25s ease, transform .25s ease;
+  }
+  .cta:hover{ background:transparent; color:var(--ink); transform:translateY(-1px); }
+  .cta-quiet{
+    font-family:var(--sans);
+    font-size:0.9rem;
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1px solid var(--muted);
+    padding-bottom:3px;
+    transition:border-color .25s ease, color .25s ease;
+  }
+  .cta-quiet:hover{ border-color:var(--orange); color:var(--orange-deep); }
+
+  /* ---------- board plate (a framed landscape print, not a phone) ---------- */
+  .plate{
+    display:block;
+    width:100%;
+    margin:0;
+    padding:clamp(18px, 3.4vw, 30px);
+    background:var(--cream-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 2px 3px rgba(30,27,24,.05),
+               0 46px 84px -36px rgba(30,27,24,.32);
+  }
+  .plate img{ display:block; width:100%; height:auto; border-radius:4px; }
+
+  /* ---------- nav ---------- */
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:30px 40px;
+    max-width:1120px; margin:0 auto;
+  }
+  .wordmark{ font-family:var(--serif); font-size:1.18rem; letter-spacing:-0.01em; }
+  .wordmark b{ font-weight:700; }
+  .wordmark .dot{ color:var(--orange); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:60px 0 130px; }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr 0.92fr;
+    gap:72px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(3.2rem, 7.5vw, 6.4rem);
+    line-height:0.96;
+    margin:26px 0 30px;
+  }
+  .hero .sub{
+    font-size:1.35rem;
+    line-height:1.5;
+    color:var(--ink-soft);
+    max-width:30ch;
+    margin-bottom:42px;
+  }
+  .hero .sub em{ color:var(--ink); }
+  .hero-plate{ width:100%; max-width:470px; margin:0 auto; }
+
+  /* ---------- villain (full-bleed quiet statement) ---------- */
+  .villain{
+    padding:150px 0;
+    text-align:center;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .villain .statement{
+    font-family:var(--serif);
+    font-size:clamp(2rem, 4.6vw, 3.7rem);
+    line-height:1.18;
+    letter-spacing:-0.018em;
+    max-width:18ch;
+    margin:34px auto 46px;
+  }
+  .villain .statement em{ color:var(--orange-deep); font-style:italic; }
+  .refrain{
+    font-family:var(--mono);
+    font-size:0.82rem;
+    letter-spacing:0.14em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+
+  /* ---------- generic section ---------- */
+  section.band{ padding:140px 0; }
+  .split{
+    display:grid;
+    grid-template-columns:1fr 1.02fr;
+    gap:84px;
+    align-items:center;
+  }
+  .split.rev{ grid-template-columns:1.15fr 0.85fr; }
+  .split .plate{ width:100%; max-width:480px; margin:0 auto; }
+  h2.section-h{
+    font-size:clamp(2.1rem, 3.8vw, 3.2rem);
+    line-height:1.08;
+    margin:20px 0 28px;
+  }
+  .prose p{ color:var(--ink-soft); margin-bottom:20px; }
+  .prose p:last-child{ margin-bottom:0; }
+  .prose strong{ color:var(--ink); font-weight:600; }
+
+  .factline{
+    margin-top:34px;
+    padding-top:26px;
+    border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:34px;
+  }
+  .fact .n{ font-family:var(--mono); font-size:1.5rem; color:var(--ink); display:block; }
+  .fact .l{ font-size:0.82rem; color:var(--muted); letter-spacing:0.02em; }
+
+  /* ---------- canon / table of contents ---------- */
+  .canon{ padding:150px 0; background:var(--cream-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .canon-head{ text-align:center; max-width:60ch; margin:0 auto 90px; }
+  .canon-head h2{ font-size:clamp(2.2rem,4.4vw,3.4rem); line-height:1.08; margin:18px 0 22px; }
+  .canon-head p{ color:var(--ink-soft); }
+  .toc{ max-width:760px; margin:0 auto; }
+  .toc-group{ margin-bottom:64px; }
+  .toc-group:last-child{ margin-bottom:0; }
+  .toc-group > .grp{
+    display:flex; align-items:baseline; gap:16px;
+    margin-bottom:22px;
+  }
+  .toc-group .grp .rn{ font-family:var(--mono); font-size:0.8rem; color:var(--orange-deep); letter-spacing:0.12em; }
+  .toc-group .grp .gt{ font-family:var(--serif); font-size:1.32rem; letter-spacing:-0.01em; }
+  .toc-group .grp .rule{ flex:1; height:1px; background:var(--line); }
+  .toc-group .grp .mods{ font-family:var(--mono); font-size:0.78rem; color:var(--muted); letter-spacing:0.08em; }
+  .toc-group .grp-desc{ font-size:0.92rem; line-height:1.55; color:var(--ink-soft); max-width:56ch; margin:0 0 22px; }
+  .toc-group .grp-desc b{ color:var(--ink); font-weight:600; }
+  .toc-row{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:22px;
+    align-items:baseline;
+    padding:15px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .toc-row:first-of-type{ border-top:1px solid var(--line); }
+  .toc-row .num{ font-family:var(--mono); font-size:0.95rem; color:var(--muted); }
+  .toc-row .ti{ font-family:var(--serif); font-size:1.24rem; color:var(--ink); letter-spacing:-0.01em; }
+  .toc-row:hover .ti{ color:var(--orange-deep); }
+  .toc-row .ti span{ display:block; font-family:var(--sans); font-size:0.82rem; color:var(--muted); letter-spacing:0.01em; margin-top:3px; }
+
+  /* ---------- one principle, deeply ---------- */
+  .principle{ padding:150px 0; }
+  .principle .kicker{ text-align:center; }
+  .principle h2{
+    text-align:center;
+    font-size:clamp(2.4rem,5.2vw,4.4rem);
+    line-height:1.06;
+    max-width:16ch;
+    margin:26px auto 0;
+  }
+  .principle h2 em{ color:var(--orange-deep); }
+  .spread{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:80px;
+    align-items:center;
+    margin-top:100px;
+  }
+  .spread .plate{ width:100%; max-width:480px; margin:0 auto; }
+  .spread .body p{ color:var(--ink-soft); margin-bottom:22px; font-size:1.08rem; }
+  .spread .body p:first-child{ font-family:var(--serif); font-size:1.5rem; line-height:1.45; color:var(--ink); }
+  .spread .body p:first-child::first-letter{
+    font-family:var(--serif); font-size:3.6rem; float:left; line-height:0.8;
+    padding:6px 12px 0 0; color:var(--orange-deep);
+  }
+  .equity{
+    margin-top:6px;
+    font-family:var(--mono);
+    font-size:0.9rem;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .equity .r{ display:flex; justify-content:space-between; padding:14px 18px; }
+  .equity .r + .r{ border-top:1px solid var(--line); }
+  .equity .r .k{ color:var(--ink-soft); }
+  .equity .r .v.gain{ color:var(--gain); }
+  .equity .r .v.loss{ color:var(--loss); }
+  .equity .cap{ padding:12px 18px; background:var(--cream-2); color:var(--muted); font-size:0.76rem; letter-spacing:0.02em; }
+
+  /* ---------- quiet proof ---------- */
+  .proof{ padding:150px 0; background:var(--cream-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .proof .head{ text-align:center; margin-bottom:80px; }
+  .proof .head h2{ font-size:clamp(2rem,4vw,3rem); margin-top:16px; }
+  .quotes{ display:grid; grid-template-columns:repeat(3,1fr); gap:56px; max-width:1000px; margin:0 auto; }
+  blockquote{ border:0; }
+  blockquote p{
+    font-family:var(--serif); font-size:1.28rem; line-height:1.5; color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  blockquote .who{
+    margin-top:26px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:0.85rem; color:var(--ink-soft);
+  }
+  blockquote .who b{ font-weight:600; color:var(--ink); }
+  blockquote .who .pr{ font-family:var(--mono); color:var(--gain); }
+  .press{ text-align:center; margin-top:80px; font-family:var(--serif); font-style:italic; font-size:1.2rem; color:var(--muted); }
+
+  /* ---------- faq ---------- */
+  .faq{ padding:140px 0; max-width:760px; margin:0 auto; }
+  .faq h2{ text-align:center; font-size:clamp(1.9rem,3.6vw,2.6rem); margin-bottom:54px; }
+  details{ border-top:1px solid var(--line); padding:26px 0; }
+  details:last-of-type{ border-bottom:1px solid var(--line); }
+  summary{
+    list-style:none; cursor:pointer;
+    font-family:var(--serif); font-style:italic; font-size:1.32rem; color:var(--ink);
+    display:flex; justify-content:space-between; align-items:baseline; gap:20px;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary .sign{ font-family:var(--mono); color:var(--muted); font-style:normal; font-size:1rem; }
+  details[open] summary .sign{ color:var(--orange-deep); }
+  details p{ color:var(--ink-soft); margin-top:18px; max-width:60ch; }
+
+  /* ---------- close ---------- */
+  .close{ padding:190px 0 170px; text-align:center; }
+  .close h2{
+    font-size:clamp(3rem, 9.5vw, 7.4rem);
+    line-height:0.98;
+    letter-spacing:-0.02em;
+    max-width:14ch;
+    margin:0 auto 60px;
+  }
+  .close h2 em{ color:var(--muted); font-style:italic; }
+
+  footer{
+    padding:44px 0 60px;
+    border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:0.8rem; color:var(--muted);
+  }
+  footer .wordmark{ font-size:0.95rem; color:var(--ink-soft); }
+
+  /* ---------- reveal (progressive enhancement: visible without JS) ---------- */
+  .js .reveal{ opacity:0; transform:translateY(22px); transition:opacity .9s ease, transform .9s ease; }
+  .js .reveal.in{ opacity:1; transform:none; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:820px){
+    body{ font-size:17px; }
+    .wrap{ padding:0 24px; }
+    nav{ padding:22px 24px; }
+    .hero{ padding:34px 0 90px; }
+    .hero-grid{ grid-template-columns:1fr; gap:54px; }
+    .hero-plate{ order:-1; max-width:420px; }
+    .hero .sub{ max-width:38ch; }
+    .villain{ padding:100px 0; }
+    section.band{ padding:96px 0; }
+    .split, .split.rev{ grid-template-columns:1fr; gap:48px; }
+    .split .plate{ order:-1; margin:0 auto; }
+    .canon, .principle, .proof{ padding:96px 0; }
+    .canon-head{ margin-bottom:64px; }
+    .spread{ grid-template-columns:1fr; gap:48px; margin-top:64px; }
+    .spread .plate{ order:-1; margin:0 auto; }
+    .quotes{ grid-template-columns:1fr; gap:48px; }
+    .close{ padding:120px 0 110px; }
+    .faq{ padding:96px 24px; }
+    footer{ flex-direction:column; gap:14px; text-align:center; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="wordmark" style="text-decoration:none;color:inherit"><b>Better</b> Backgammon<span class="dot">.</span></a>
+    <a href="#begin" class="cta-quiet">Begin the study</a>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <div class="eyebrow">A study of the world's oldest game</div>
+        <h1>Everyone blames the dice.</h1>
+        <p class="sub">Better Backgammon is the trainer that turns real positions into drills, so the winning move becomes the one you see first.</p>
+        <a href="#begin" class="cta">Begin the study</a>
+      </div>
+      <div class="hero-plate reveal">
+        <figure class="plate"><img src="./assets/boards/board-warm-opening.svg" alt="A backgammon drill: should you slot the low-value 2-point or build for the high-value 4-point?"></figure>
+      </div>
+    </div>
+  </header>
+
+  <!-- THE VILLAIN -->
+  <section class="villain">
+    <div class="wrap reveal">
+      <div class="eyebrow">The excuse</div>
+      <p class="statement">Luck hides your mistakes — for <em>one</em> game. Over a match, the better player always surfaces.</p>
+      <div class="refrain">The dice are luck. The moves aren't.</div>
+    </div>
+  </section>
+
+  <!-- THE INSTRUMENT -->
+  <section class="band">
+    <div class="wrap split reveal">
+      <figure class="plate"><img src="./assets/boards/board-mono-drill-hl.svg" alt="The principle sheet: against a 5-point board, safety is everything. No blots allowed."></figure>
+      <div class="prose">
+        <div class="eyebrow">The instrument</div>
+        <h2 class="section-h">A study tool, made with the same care as the game.</h2>
+        <p>The engines already solved backgammon. Rollouts — millions of games played from a single position — settle every decision to a number. But a number on a screen after the match is over changes nothing about how you <strong>see</strong> the board in the moment.</p>
+        <p>So we built the bridge. Every drill is a <strong>real position</strong> with a <strong>computer-verified best move</strong> and the <strong>exact equity</strong> it costs to choose otherwise. You are not memorising answers. You are training the eye until the right move is the one you'd have played anyway.</p>
+        <p>This isn't a textbook you read once. It's a <strong>toolkit</strong> — interactive, visual, built for learning by doing. The lessons are packed with board positions, not walls of text: you study a position, make a decision, and understand the result. <strong>Repetition builds pattern recognition.</strong></p>
+        <div class="factline">
+          <div class="fact"><span class="n">20</span><span class="l">modules, opening to cube</span></div>
+          <div class="fact"><span class="n">1</span><span class="l">verified best move per drill</span></div>
+          <div class="fact"><span class="n">0.00</span><span class="l">the PR the bots play near</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECONDARY THESIS: read the game type -->
+  <section class="villain" style="border-bottom:0">
+    <div class="wrap reveal">
+      <div class="eyebrow">The connoisseur's tell</div>
+      <p class="statement">A move that's brilliant in a blitz might be <em>terrible</em> in a holding game.</p>
+      <p class="lead" style="max-width:56ch;margin:0 auto;">Strong players recognise what kind of game they're in and adjust accordingly. Every position tends toward a game type — racing, holding, blitzes, priming, back games, or endgame contact. Each has its own goals, and its own tactics.</p>
+    </div>
+  </section>
+
+  <!-- THE BODY OF KNOWLEDGE / CANON -->
+  <section class="canon">
+    <div class="wrap">
+      <div class="canon-head reveal">
+        <div class="eyebrow">The body of knowledge</div>
+        <h2>Twenty modules. One canon.</h2>
+        <p>A complete course of study, ordered as the game itself unfolds — from the first roll to the last decision on the cube. This isn't a textbook you read once; it's a craft. Read it as a contents page, then <em>follow your curiosity and your weaknesses</em>.</p>
+      </div>
+
+      <div class="toc">
+        <div class="toc-group reveal">
+          <div class="grp"><span class="rn">I</span><span class="gt">Foundations</span><span class="rule"></span><span class="mods">01–05</span></div>
+          <p class="grp-desc">Master the 15 opening rolls and the building blocks of early play — slotting, splitting and running back checkers, point-making priorities, reading your opponent's developing structure.</p>
+          <div class="toc-row"><span class="num">01</span><span class="ti">Opening Rolls<span>The best reply to all 15 opening throws.</span></span></div>
+          <div class="toc-row"><span class="num">02</span><span class="ti">Slotting<span>When to risk a checker to make a key point.</span></span></div>
+          <div class="toc-row"><span class="num">03</span><span class="ti">Splitting &amp; Running<span>Back-checker mobility versus safety.</span></span></div>
+          <div class="toc-row"><span class="num">04</span><span class="ti">Point Making<span>Building the priming structure that wins games.</span></span></div>
+          <div class="toc-row"><span class="num">05</span><span class="ti">Reading the Opponent<span>Inferring the board they can't show you.</span></span></div>
+        </div>
+
+        <div class="toc-group reveal">
+          <div class="grp"><span class="rn">II</span><span class="gt">Game Types</span><span class="rule"></span><span class="mods">06–11</span></div>
+          <p class="grp-desc"><b>The heart of the curriculum.</b> Racing, holding, blitzes, priming, back games, endgame contact — recognition, mid-game strategy, end-game execution.</p>
+          <div class="toc-row"><span class="num">06</span><span class="ti">Pure Racing<span>In a race, pips are everything.</span></span></div>
+          <div class="toc-row"><span class="num">07</span><span class="ti">Holding Games<span>Playing from behind with an anchor.</span></span></div>
+          <div class="toc-row"><span class="num">08</span><span class="ti">Blitzes<span>Attacking a stranded back checker.</span></span></div>
+          <div class="toc-row"><span class="num">09</span><span class="ti">Priming Games<span>The bar-point starts a prime.</span></span></div>
+          <div class="toc-row"><span class="num">10</span><span class="ti">Back Games<span>Timing, and the art of the well-placed anchor.</span></span></div>
+          <div class="toc-row"><span class="num">11</span><span class="ti">Endgame Contact<span>Squeezing the last edge from a bear-off.</span></span></div>
+        </div>
+
+        <div class="toc-group reveal">
+          <div class="grp"><span class="rn">III</span><span class="gt">Advanced Decisions</span><span class="rule"></span><span class="mods">12–15</span></div>
+          <p class="grp-desc">Hitting and shot-leaving, gammon play, defensive technique, bar-entry decisions.</p>
+          <div class="toc-row"><span class="num">12</span><span class="ti">Hitting &amp; Shot-Leaving<span>Count shots before you leave one.</span></span></div>
+          <div class="toc-row"><span class="num">13</span><span class="ti">Gammon Play<span>When two points are worth the risk of one.</span></span></div>
+          <div class="toc-row"><span class="num">14</span><span class="ti">Defensive Play<span>Hit loose when ahead; stay safe when not.</span></span></div>
+          <div class="toc-row"><span class="num">15</span><span class="ti">Bar Play<span>Coming in, and what to do once you're there.</span></span></div>
+        </div>
+
+        <div class="toc-group reveal">
+          <div class="grp"><span class="rn">IV</span><span class="gt">Cube Strategy</span><span class="rule"></span><span class="mods">16–20</span></div>
+          <p class="grp-desc">When to double, take, pass — plus how position type changes the cube calculus, advanced concepts like gammons and volatility, and how cube ownership shifts your checker play.</p>
+          <div class="toc-row"><span class="num">16</span><span class="ti">Cube Basics<span>Equity, the take point, and why they matter.</span></span></div>
+          <div class="toc-row"><span class="num">17</span><span class="ti">Racing Cube<span>The 8-9-12 rule for a pure race.</span></span></div>
+          <div class="toc-row"><span class="num">18</span><span class="ti">Positional Cube<span>Threats and structure, not just the pip count.</span></span></div>
+          <div class="toc-row"><span class="num">19</span><span class="ti">Advanced Cube<span>Woolsey's Law: when in doubt, double.</span></span></div>
+          <div class="toc-row"><span class="num">20</span><span class="ti">Cube-Aware Play<span>Playing the checkers to earn the cube.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONE PRINCIPLE, DEEPLY -->
+  <section class="principle">
+    <div class="wrap">
+      <div class="kicker reveal">
+        <div class="eyebrow">One principle, deeply</div>
+        <h2>The 5-point is the most <em>valuable</em> point on the board.</h2>
+      </div>
+
+      <div class="spread reveal">
+        <figure class="plate"><img src="./assets/boards/board-warm-drill-hl.svg" alt="A move selected on the board, the moved checkers highlighted."></figure>
+        <div class="body">
+          <p>Breadth is a pile of tips. Depth is knowing <em>why</em>, so the tip survives contact with a real position.</p>
+          <p>Take a single quiet moment: your opponent holds a 5-point board, and you must move two checkers home. The tempting play makes progress and slots a builder. The correct play, <span class="mono">13/11 13/8</span>, makes your powerful 5-point while leaving <strong>no blot at all</strong>.</p>
+          <p>Against a five-point board, <strong>safety is everything</strong>. A single checker left exposed can cost you the entire game. The difference between the two moves looks like nothing. It isn't.</p>
+          <div class="equity">
+            <div class="r"><span class="k">Best play &nbsp; 13/11 13/8</span><span class="v gain">+0.000</span></div>
+            <div class="r"><span class="k">Slot the builder</span><span class="v loss">−0.061 equity</span></div>
+            <div class="cap">Verified over millions of rollouts. Invisible in one game. Decisive across a match.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIET PROOF -->
+  <section class="proof">
+    <div class="wrap">
+      <div class="head reveal">
+        <div class="eyebrow">Quiet proof</div>
+        <h2>The best players never stop learning.</h2>
+      </div>
+      <div class="quotes">
+        <blockquote class="reveal">
+          <p>“I'd read the theory for years. This is the first thing that moved it from something I knew into something I see.”</p>
+          <div class="who"><b>D. Aro</b> · club player, 20 yrs<br>PR <span class="pr">9.4 → 6.2</span> over a winter</div>
+        </blockquote>
+        <blockquote class="reveal">
+          <p>“The equity cost next to every mistake is brutal, and exactly what I needed. You stop guessing once you've paid for it a hundred times.”</p>
+          <div class="who"><b>M. Halvorsen</b> · tournament regular<br>PR <span class="pr">7.1 → 4.9</span></div>
+        </blockquote>
+        <blockquote class="reveal">
+          <p>“Not a bot that plays for me. A discipline. I finish a session understanding the board better, not just having won.”</p>
+          <div class="who"><b>R. Sen</b> · online club player<br>PR <span class="pr">11.8 → 8.0</span></div>
+        </blockquote>
+      </div>
+      <p class="press reveal">“The most quietly rigorous way to study the game we've seen.”</p>
+    </div>
+  </section>
+
+  <!-- FAQ (skeptic-voiced, kept quiet) -->
+  <section class="faq reveal">
+    <h2>For the doubters</h2>
+    <details>
+      <summary>Isn't this just XG?<span class="sign">+</span></summary>
+      <p>eXtreme Gammon and GNU tell you the truth after the game — a number on a board you've already left. They analyse. This teaches. We take the same rollout truth and drill it into recognition through real positions and named principles, so the right move surfaces while you're still in it.</p>
+    </details>
+    <details>
+      <summary>I already know the theory.<span class="sign">+</span></summary>
+      <p>Most strong players do. Knowing the 5-point is valuable and <em>playing</em> it under a real roll, against a real board, at speed, are different skills. Theory is what you can recite. PR is what you actually do. This closes the gap between them.</p>
+    </details>
+    <details>
+      <summary>What is PR, and why should I care?<span class="sign">+</span></summary>
+      <p>Your PR is your error rate — the average equity you throw away per decision. The bots play near <span class="mono">0</span>. World class sits around <span class="mono">2–4</span>; a strong club player <span class="mono">5–7</span>; most players live at <span class="mono">8–12</span>. Every drill you clear pulls it down. It is the honest measure of whether you're getting better.</p>
+    </details>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close" id="begin">
+    <div class="wrap reveal">
+      <h2>The dice are luck.<br>The moves <em>aren't</em>.</h2>
+      <a href="#" class="cta">Begin the study</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <span class="wordmark"><b>Better</b> Backgammon<span class="dot" style="color:var(--orange)">.</span></span>
+      <span>A serious study of the world's oldest game.</span>
+    </div>
+  </footer>
+
+  <script>
+    // gentle scroll-reveal
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold:0.14, rootMargin:'0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  </script>
+</body>
+</html>

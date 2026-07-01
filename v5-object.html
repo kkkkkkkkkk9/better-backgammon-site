@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Backgammon</title>
+<style>
+  :root{
+    --white:#FFFFFF;
+    --cool:#F0F3F7;
+    --cool-2:#E9EEF4;
+    --ink:#1D1D1F;
+    --ink-2:#2C2F34;
+    --body:#5B6570;
+    --body-soft:#7A828C;
+    --line:#E3E8EF;
+    --orange:#E0883A;
+    --orange-deep:#C56E27;
+    --correct:#4C6B1F;
+    --lime:#A8C020;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;
+    color:var(--body);
+    background:var(--white);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    line-height:1.6;
+  }
+  .mono{font-family:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.01em;}
+  h1,h2,h3{
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    letter-spacing:-0.03em;
+    font-weight:800;
+    margin:0;
+    line-height:1.05;
+  }
+  p{margin:0;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ---- layout ---- */
+  .band{padding:120px 24px;}
+  .band.white{background:var(--white);}
+  .band.cool{background:var(--cool);}
+  .wrap{max-width:1080px;margin:0 auto;}
+  .narrow{max-width:640px;margin:0 auto;}
+  .center{text-align:center;}
+  .eyebrow{
+    font-family:"Inter",system-ui,sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--body-soft);
+    margin-bottom:22px;
+  }
+  .lede{font-size:20px;line-height:1.65;color:var(--body);max-width:60ch;}
+  .center .lede{margin-left:auto;margin-right:auto;}
+
+  /* ---- nav ---- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,0.82);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:15px 24px;max-width:1200px;}
+  .brand{display:flex;align-items:center;gap:11px;font-family:"Inter",sans-serif;font-weight:800;color:var(--ink);letter-spacing:-0.02em;font-size:16px;}
+  .brand svg{width:26px;height:26px;border-radius:7px;box-shadow:0 1px 2px rgba(0,0,0,.16);}
+  .navlinks{display:flex;gap:30px;font-size:15px;color:var(--body);font-weight:500;}
+  .navlinks a:hover{color:var(--ink);}
+
+  /* ---- hero ---- */
+  .hero{padding:96px 24px 120px;text-align:center;background:var(--white);}
+  .app-icon{
+    width:118px;height:118px;margin:0 auto 34px;
+    filter:drop-shadow(0 10px 22px rgba(197,110,39,.30)) drop-shadow(0 3px 6px rgba(0,0,0,.14));
+  }
+  .app-icon svg{display:block;width:100%;height:100%;}
+  .wordmark{font-size:64px;letter-spacing:-0.045em;font-weight:800;}
+  .hero .promise{font-size:22px;line-height:1.6;color:var(--body);max-width:36ch;margin:26px auto 8px;}
+  .refrain{font-family:"Inter",sans-serif;font-weight:700;color:var(--ink);letter-spacing:-0.02em;}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    margin-top:34px;
+    font-family:"Inter",sans-serif;font-weight:700;font-size:17px;
+    color:var(--orange-deep);
+    padding:13px 26px;border-radius:100px;
+    background:linear-gradient(180deg,#FBF3EA,#F6E9DA);
+    border:1px solid #EBD6BE;
+    box-shadow:0 1px 2px rgba(197,110,39,.14);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .cta:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(197,110,39,.20);}
+  .cta .play{width:22px;height:22px;border-radius:50%;background:var(--orange);display:inline-flex;align-items:center;justify-content:center;}
+  .cta .play svg{width:9px;height:9px;fill:#fff;margin-left:1px;}
+
+  /* ---- board object ---- */
+  .board-stage{margin-top:70px;display:flex;justify-content:center;perspective:1800px;}
+  .board-object{
+    width:min(760px,92%);
+    transform:rotateX(7deg) rotateZ(-0.6deg) rotateY(-4deg);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);
+    filter:drop-shadow(0 8px 14px rgba(30,27,24,.16)) drop-shadow(0 34px 60px rgba(30,27,24,.24));
+  }
+  .board-object:hover{transform:rotateX(3deg) rotateZ(0deg) rotateY(-1.5deg);}
+  .board-object img{display:block;width:100%;height:auto;}
+
+  /* ---- checker bullet motif ---- */
+  .chk{width:20px;height:20px;flex:0 0 auto;vertical-align:middle;}
+  .feel{display:flex;flex-direction:column;gap:20px;max-width:52ch;margin:44px auto 0;}
+  .feel-row{display:flex;gap:15px;align-items:flex-start;text-align:left;font-size:17px;color:var(--body);}
+  .feel-row b{color:var(--ink);font-weight:700;}
+
+  /* ---- simply powerful split ---- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+  .stat-line{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:34px;}
+  .stat{}
+  .stat .n{font-size:34px;color:var(--ink);font-weight:600;letter-spacing:-0.02em;}
+  .stat .l{font-size:14px;color:var(--body-soft);margin-top:2px;}
+
+  /* ---- drill proof card ---- */
+  .proof{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:30px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px rgba(30,27,24,.07);
+  }
+  .proof img{width:100%;border-radius:12px;display:block;}
+  .proof .q{font-size:16px;color:var(--ink);font-weight:600;margin:20px 2px 16px;line-height:1.45;font-family:"Inter",sans-serif;letter-spacing:-0.01em;}
+  .equity{display:flex;gap:10px;flex-wrap:wrap;}
+  .pill{font-size:13.5px;padding:7px 13px;border-radius:100px;font-weight:600;}
+  .pill.good{background:#EDF3D6;color:var(--correct);}
+  .pill.bad{background:#F7E3D9;color:#C0451F;}
+
+  /* ---- beauty shot band ---- */
+  .beauty-object{
+    width:min(880px,100%);margin:64px auto 0;
+    display:flex;justify-content:center;perspective:2000px;
+  }
+  .beauty-object .inner{
+    width:100%;
+    transform:rotateX(9deg) rotateZ(0.5deg);
+    filter:drop-shadow(0 10px 18px rgba(30,27,24,.14)) drop-shadow(0 44px 80px rgba(30,27,24,.22));
+  }
+  .beauty-object img{width:100%;display:block;}
+  .context-row{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:56px;color:var(--body-soft);font-size:15px;font-weight:500;}
+  .context-row span{display:flex;align-items:center;gap:9px;}
+
+  /* ---- cube figure ---- */
+  .cube-fig{display:flex;align-items:center;gap:38px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+  .cube-wrap{width:130px;height:150px;flex:0 0 auto;}
+  .cube-wrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 22px rgba(30,27,24,.22));}
+
+  /* ---- pricing ---- */
+  .price-card{
+    max-width:440px;margin:56px auto 0;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:44px 40px;
+    text-align:center;
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 60px rgba(30,27,24,.09);
+  }
+  .price-card .amt{font-size:56px;color:var(--ink);font-weight:600;letter-spacing:-0.03em;}
+  .price-card .amt small{font-size:20px;color:var(--body-soft);font-weight:500;letter-spacing:0;}
+  .price-card .once{font-size:15px;color:var(--body-soft);margin-top:4px;}
+  .price-list{list-style:none;padding:0;margin:30px 0 32px;text-align:left;display:flex;flex-direction:column;gap:14px;}
+  .price-list li{display:flex;gap:13px;align-items:flex-start;font-size:16px;color:var(--ink-2);}
+  .buy{
+    display:inline-block;width:100%;
+    background:linear-gradient(180deg,#EA9646,var(--orange-deep));
+    color:#fff;font-family:"Inter",sans-serif;font-weight:700;font-size:17px;
+    padding:16px;border-radius:14px;border:none;cursor:pointer;
+    box-shadow:0 8px 20px rgba(197,110,39,.28);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .buy:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(197,110,39,.34);}
+  .trial-note{font-size:14px;color:var(--body-soft);margin-top:16px;}
+
+  /* ---- testimonials ---- */
+  .quotes{columns:3;column-gap:24px;margin-top:56px;}
+  .quote{
+    break-inside:avoid;margin:0 0 24px;
+    background:var(--white);border:1px solid var(--line);border-radius:20px;
+    padding:26px 24px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 26px rgba(30,27,24,.05);
+  }
+  .quote p{font-size:16.5px;color:var(--ink-2);line-height:1.55;}
+  .quote .who{margin-top:16px;font-size:14px;color:var(--body-soft);display:flex;align-items:center;gap:10px;}
+  .quote .who b{color:var(--ink);font-weight:600;}
+  .quote .who .dot{width:5px;height:5px;border-radius:50%;background:var(--line);}
+
+  /* ---- press ---- */
+  .press{columns:2;column-gap:44px;margin-top:52px;}
+  .presscard{break-inside:avoid;margin:0 0 40px;}
+  .presscard .masthead{font-family:"Inter",sans-serif;font-weight:800;color:var(--ink);font-size:15px;letter-spacing:-0.01em;margin-bottom:12px;}
+  .presscard p{font-size:19px;line-height:1.55;color:var(--ink-2);}
+  .presscard .mark{background:linear-gradient(transparent 62%,rgba(224,136,58,.28) 0);padding:0 1px;}
+  .presscard .by{font-size:14px;color:var(--body-soft);margin-top:12px;}
+  .award{
+    display:inline-flex;align-items:center;gap:14px;margin:0 auto;
+    background:var(--white);border:1px solid var(--line);border-radius:100px;
+    padding:14px 26px 14px 18px;
+    box-shadow:0 10px 26px rgba(30,27,24,.07);
+    font-family:"Inter",sans-serif;font-weight:700;color:var(--ink);font-size:15px;letter-spacing:-0.01em;
+  }
+  .award .ribbon{width:34px;height:34px;flex:0 0 auto;}
+
+  /* ---- newsletter ---- */
+  .news-form{display:flex;gap:12px;max-width:440px;margin:32px auto 0;}
+  .news-form input{
+    flex:1;padding:15px 18px;border-radius:12px;border:1px solid var(--line);
+    background:var(--white);font-size:16px;color:var(--ink);font-family:inherit;
+  }
+  .news-form input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(224,136,58,.15);}
+  .news-form button{
+    background:var(--ink);color:#fff;border:none;border-radius:12px;padding:0 26px;
+    font-family:"Inter",sans-serif;font-weight:700;font-size:16px;cursor:pointer;
+    transition:background .16s ease;
+  }
+  .news-form button:hover{background:#000;}
+  .privacy{font-size:13px;color:var(--body-soft);max-width:46ch;margin:18px auto 0;line-height:1.55;}
+  .envelope{width:52px;height:52px;margin:0 auto 24px;color:var(--body-soft);}
+
+  /* ---- footer ---- */
+  footer{background:var(--white);border-top:1px solid var(--line);padding:72px 24px 56px;}
+  .fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;max-width:1080px;margin:0 auto;}
+  .fcol h4{font-family:"Inter",sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink);font-weight:700;margin:0 0 16px;}
+  .fcol a{display:block;font-size:15px;color:var(--body);margin-bottom:11px;}
+  .fcol a:hover{color:var(--ink);}
+  .fbrand{display:flex;align-items:center;gap:11px;font-family:"Inter",sans-serif;font-weight:800;color:var(--ink);font-size:17px;letter-spacing:-0.02em;margin-bottom:16px;}
+  .fbrand svg{width:30px;height:30px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.16);}
+  .foot-refrain{color:var(--body-soft);font-size:14px;max-width:30ch;}
+  .foot-bottom{max-width:1080px;margin:52px auto 0;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--body-soft);flex-wrap:wrap;gap:12px;}
+
+  /* ---- reveal ---- */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1;transform:none;}
+
+  @media (max-width:900px){
+    .quotes{columns:2;}
+  }
+  @media (max-width:820px){
+    .band{padding:80px 22px;}
+    .navlinks{display:none;}
+    .wordmark{font-size:44px;}
+    .hero .promise{font-size:19px;}
+    .split{grid-template-columns:1fr;gap:40px;}
+    .quotes{columns:1;}
+    .press{columns:1;}
+    .board-object{transform:none;filter:drop-shadow(0 12px 26px rgba(30,27,24,.18));}
+    .beauty-object .inner{transform:none;}
+    .presscard p{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <!-- BB app-icon mark (compact) -->
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="nx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EC9C48"/><stop offset="1" stop-color="#C56E27"/></linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="24" fill="url(#nx)"/>
+        <path d="M50 24 L67 66 L33 66 Z" fill="#FBF6EC"/>
+        <circle cx="50" cy="60" r="10" fill="#1E1B18"/>
+      </svg>
+      Better Backgammon
+    </a>
+    <div class="navlinks">
+      <a href="#learn">Curriculum</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#press">Reviews</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="app-icon">
+    <!-- BB app icon: glossy rounded tile, backgammon point + checker -->
+    <svg viewBox="0 0 100 100" aria-label="Better Backgammon app icon">
+      <defs>
+        <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#EEA24D"/>
+          <stop offset="0.55" stop-color="#E0883A"/>
+          <stop offset="1" stop-color="#BC671F"/>
+        </linearGradient>
+        <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.04"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="chkg" cx="0.38" cy="0.32" r="0.85">
+          <stop offset="0" stop-color="#3A3630"/>
+          <stop offset="0.55" stop-color="#211E1A"/>
+          <stop offset="1" stop-color="#100E0C"/>
+        </radialGradient>
+      </defs>
+      <rect width="100" height="100" rx="23" fill="url(#tile)"/>
+      <path d="M50 21 L70 68 L30 68 Z" fill="#FBF6EC"/>
+      <path d="M50 21 L70 68 L30 68 Z" fill="#000" opacity="0.05"/>
+      <circle cx="50" cy="60" r="12.5" fill="url(#chkg)"/>
+      <circle cx="50" cy="60" r="6.4" fill="none" stroke="#4A443B" stroke-width="1.6"/>
+      <ellipse cx="46" cy="55" rx="4.6" ry="2.6" fill="#fff" opacity="0.20"/>
+      <rect width="100" height="100" rx="23" fill="url(#gloss)"/>
+    </svg>
+  </div>
+
+  <h1 class="wordmark">Better&nbsp;Backgammon</h1>
+  <p class="promise">Better Backgammon is the trainer that turns real positions into drills, so the winning move becomes the one you see first.</p>
+  <p class="promise refrain" style="margin-top:14px;">The dice are luck. The moves aren&rsquo;t.</p>
+
+  <a class="cta" href="#learn">
+    <span class="play"><svg viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z"/></svg></span>
+    Watch how it works
+  </a>
+
+  <!-- HERO BOARD as tilted physical object -->
+  <div class="board-stage">
+    <div class="board-object">
+      <img src="./assets/boards/board-warm-drill.svg" alt="A backgammon position mid-decision — the board Better Backgammon puts in front of you">
+    </div>
+  </div>
+</header>
+
+<!-- ============ SIMPLY POWERFUL ============ -->
+<section class="band cool" id="learn">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">Simply powerful</div>
+      <h2 style="font-size:42px;">Simple enough to start today.<br>Deep enough for the finals.</h2>
+      <p class="lede" style="margin-top:24px;">
+        Backgammon looks light and plays bottomless &mdash; and most training makes you pick a side. Better Backgammon doesn&rsquo;t. Your first drill needs nothing but a guess. Your thousandth is a cube decision a champion would sweat. The same quiet screen carries you the whole way &mdash; from your opening rolls to a <span class="mono">PR</span> the bots respect.
+      </p>
+      <div class="stat-line">
+        <div class="stat">
+          <div class="n mono">8&ndash;12</div>
+          <div class="l">Where most players live</div>
+        </div>
+        <div class="stat">
+          <div class="n mono">2&ndash;4</div>
+          <div class="l">World-class PR</div>
+        </div>
+        <div class="stat">
+          <div class="n mono">20 min</div>
+          <div class="l">A day is enough</div>
+        </div>
+      </div>
+      <p style="margin-top:26px;color:var(--body);font-size:16px;">Your <span class="mono">PR</span> is your error rate &mdash; the average equity you throw away per move. Every drill you clear pulls it down.</p>
+    </div>
+
+    <!-- live drill proof -->
+    <div class="reveal proof">
+      <img src="./assets/boards/board-warm-drill-hl.svg" alt="The same position with the computer-verified best move highlighted">
+      <p class="q">&ldquo;Should you slot the low-value 2-point or build for the high-value 4-point?&rdquo;</p>
+      <div class="equity">
+        <span class="pill good mono">Best move&nbsp;&nbsp;+0.412</span>
+        <span class="pill bad mono">Slotting low&nbsp;&nbsp;&minus;0.06 equity</span>
+      </div>
+      <p style="font-size:14px;color:var(--body-soft);margin-top:16px;line-height:1.5;">Every answer is a real position with a computer-verified best move &mdash; and the exact equity you&rsquo;d have lost by guessing wrong.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOARD AS OBJECT — study anywhere ============ -->
+<section class="band white center">
+  <div class="narrow reveal">
+    <div class="eyebrow">Study anywhere</div>
+    <h2 style="font-size:44px;">One position.<br>Every angle. Until you can&rsquo;t miss it.</h2>
+    <p class="lede" style="margin-top:24px;">
+      A real board, a verified best move, an exact cost for guessing wrong &mdash; the same position on the train, on the couch, between rounds. Repetition builds pattern recognition, so the move you had to calculate becomes the move you simply see.
+    </p>
+  </div>
+
+  <!-- big beauty shot of the same board -->
+  <div class="beauty-object reveal">
+    <div class="inner">
+      <img src="./assets/boards/board-warm-opening.svg" alt="The Better Backgammon board rendered as a physical object">
+    </div>
+  </div>
+
+  <div class="context-row reveal">
+    <span><svg class="chk" viewBox="0 0 24 24"><defs><radialGradient id="c1" cx="0.38" cy="0.32" r="0.9"><stop offset="0" stop-color="#3A3630"/><stop offset="1" stop-color="#141210"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#c1)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#4A443B" stroke-width="1.4"/><ellipse cx="9.5" cy="8.5" rx="3.5" ry="2" fill="#fff" opacity="0.18"/></svg> On your phone</span>
+    <span><svg class="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="url(#c1)"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#4A443B" stroke-width="1.4"/></svg> On your tablet</span>
+    <span><svg class="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="url(#c1)"/></svg> Between rounds</span>
+  </div>
+</section>
+
+<!-- ============ THE CUBE — a second physical object ============ -->
+<section class="band cool">
+  <div class="wrap cube-fig">
+    <div class="cube-wrap">
+      <!-- doubling cube rendered as a real 3D object -->
+      <svg viewBox="0 0 130 150" aria-label="A doubling cube showing 64">
+        <defs>
+          <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#EDE4D2"/></linearGradient>
+          <linearGradient id="cubeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7DcC6"/><stop offset="1" stop-color="#D3C4A6"/></linearGradient>
+          <linearGradient id="cubeR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8C9AC"/><stop offset="1" stop-color="#C0AD88"/></linearGradient>
+        </defs>
+        <ellipse cx="65" cy="140" rx="46" ry="8" fill="#1E1B18" opacity="0.12"/>
+        <!-- top face -->
+        <path d="M65 8 L118 34 L65 60 L12 34 Z" fill="url(#cubeTop)" stroke="#C9B98F" stroke-width="1"/>
+        <!-- left face -->
+        <path d="M12 34 L65 60 L65 122 L12 96 Z" fill="url(#cubeL)"/>
+        <!-- right face -->
+        <path d="M118 34 L65 60 L65 122 L118 96 Z" fill="url(#cubeR)"/>
+        <!-- number on right face -->
+        <text x="88" y="76" font-family="'SF Mono',ui-monospace,Menlo,monospace" font-size="28" font-weight="700" text-anchor="middle" fill="#5B4B2E" transform="skewY(18)">64</text>
+      </svg>
+    </div>
+    <div style="max-width:34ch;">
+      <div class="eyebrow">Cube strategy</div>
+      <h3 style="font-size:28px;">Run <span class="mono" style="font-weight:800;">PRAT</span> before you touch it.</h3>
+      <p style="margin-top:16px;font-size:17px;color:var(--body);">Race, Position, Threats. The five cube modules drill double, take and pass until the hardest decision in the game &mdash; <em>&ldquo;When you can&rsquo;t tell whether it&rsquo;s a take or a pass, double.&rdquo;</em> &mdash; feels obvious.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="band white center" id="pricing">
+  <div class="narrow reveal">
+    <div class="eyebrow">Honest pricing</div>
+    <h2 style="font-size:44px;">Buy it once. It&rsquo;s yours.</h2>
+    <p class="lede" style="margin-top:22px;">Twenty modules, thousands of drill positions, every one backed by a rollout. No subscription, no ads, no upsells buried in a menu. Try it free for a week &mdash; if it doesn&rsquo;t move your game, you&rsquo;ve lost nothing.</p>
+  </div>
+
+  <div class="price-card reveal">
+    <div class="amt mono">$49<small>.99</small></div>
+    <div class="once">one-time purchase &middot; <span class="mono">7-day</span> free trial</div>
+    <ul class="price-list">
+      <li>
+        <svg class="chk" viewBox="0 0 24 24" style="margin-top:2px;"><circle cx="12" cy="12" r="11" fill="url(#c1)"/></svg>
+        <span>All <span class="mono">20</span> modules &mdash; Foundations through Cube Strategy</span>
+      </li>
+      <li>
+        <svg class="chk" viewBox="0 0 24 24" style="margin-top:2px;"><circle cx="12" cy="12" r="11" fill="url(#c1)"/></svg>
+        <span>Thousands of rollout-verified positions</span>
+      </li>
+      <li>
+        <svg class="chk" viewBox="0 0 24 24" style="margin-top:2px;"><circle cx="12" cy="12" r="11" fill="url(#c1)"/></svg>
+        <span>Your <span class="mono">PR</span> tracked as it falls</span>
+      </li>
+      <li>
+        <svg class="chk" viewBox="0 0 24 24" style="margin-top:2px;"><circle cx="12" cy="12" r="11" fill="url(#c1)"/></svg>
+        <span>Free updates &mdash; new positions added over time</span>
+      </li>
+    </ul>
+    <button class="buy" onclick="return false;">Start the free trial</button>
+    <p class="trial-note">No card required to try. Cancel before day seven and you&rsquo;re never charged.</p>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="band cool center">
+  <div class="narrow reveal">
+    <div class="eyebrow">What players are saying</div>
+    <h2 style="font-size:42px;">The moves start to feel like yours.</h2>
+    <p class="lede" style="margin-top:20px;">Club regulars, online grinders, and a few people who just wanted to stop losing to their uncle. We love to hear it.</p>
+  </div>
+
+  <div class="quotes" style="text-align:left;">
+    <div class="quote reveal"><p>&ldquo;Dropped from a <span class="mono">PR</span> of <span class="mono">11</span> to <span class="mono">6</span> in two months. I stopped fearing the cube and started using it.&rdquo;</p><div class="who"><b>Daniel R.</b><span class="dot"></span>club player<span class="dot"></span>Mar 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;I&rsquo;ve read the books for years. This is the first thing that made the theory automatic at the board.&rdquo;</p><div class="who"><b>Priya M.</b><span class="dot"></span>Feb 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;The equity number after every guess is brutal, and it&rsquo;s exactly what I needed. No more hand-waving.&rdquo;</p><div class="who"><b>Tomas L.</b><span class="dot"></span>online 3-pointers<span class="dot"></span>Jan 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;First training app my coach didn&rsquo;t roll his eyes at. It teaches the way he does &mdash; positions, not lectures.&rdquo;</p><div class="who"><b>Marcus W.</b><span class="dot"></span>Apr 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;I finally recognize what game I&rsquo;m in. A blitz and a holding game don&rsquo;t blur together anymore.&rdquo;</p><div class="who"><b>Ana&iuml;s D.</b><span class="dot"></span>tournament regular<span class="dot"></span>Mar 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;Twenty minutes on the train each way. My reads on shots left have completely changed.&rdquo;</p><div class="who"><b>Kenji T.</b><span class="dot"></span>Feb 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;Beautiful, quiet, and it never plays the game for me. It just makes me better at playing it.&rdquo;</p><div class="who"><b>Sofia B.</b><span class="dot"></span>May 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;Went from getting gammoned in club night to holding my own against players rated way above me.&rdquo;</p><div class="who"><b>Whit E.</b><span class="dot"></span>Apr 2026</div></div>
+    <div class="quote reveal"><p>&ldquo;The <span class="mono">8-9-12</span> racing rule finally clicked after about thirty drills. Now I just see the window.&rdquo;</p><div class="who"><b>Reuben O.</b><span class="dot"></span>Jan 2026</div></div>
+  </div>
+</section>
+
+<!-- ============ PRESS / AUTHORITY ============ -->
+<section class="band white" id="press">
+  <div class="narrow center reveal">
+    <div class="eyebrow">Read all about it</div>
+    <h2 style="font-size:42px;">And the people who cover the game agree.</h2>
+    <p class="lede" style="margin-top:20px;">Better Backgammon has won over the writers and analysts who take the game seriously. Here&rsquo;s what they say.</p>
+  </div>
+
+  <div class="press" style="max-width:920px;margin-left:auto;margin-right:auto;">
+    <div class="presscard reveal">
+      <div class="masthead">BGon Point</div>
+      <p>&ldquo;It closes the gap the analyzers leave open. <span class="mark">XG tells you what you should have done; Better Backgammon trains you to do it next time.</span>&rdquo;</p>
+      <div class="by">&mdash; Review, Feb 2026</div>
+    </div>
+    <div class="presscard reveal">
+      <div class="masthead">The Chequer</div>
+      <p>&ldquo;A rare piece of software that respects the player&rsquo;s intelligence. <span class="mark">No walls of text, just position after position, each one earned.</span>&rdquo;</p>
+      <div class="by">&mdash; J. Halloran</div>
+    </div>
+    <div class="presscard reveal">
+      <div class="masthead">GammonVillage</div>
+      <p>&ldquo;<span class="mark">The most honest teaching tool we&rsquo;ve tested.</span> It puts an equity cost on every mistake and refuses to let you look away from it.&rdquo;</p>
+      <div class="by">&mdash; Software desk, Mar 2026</div>
+    </div>
+    <div class="presscard reveal">
+      <div class="masthead">Open Point Weekly</div>
+      <p>&ldquo;Simple enough for a beginner&rsquo;s first evening, deep enough that a <span class="mono">5</span>-<span class="mono">PR</span> player still learns something. <span class="mark">That balance is very hard to strike.</span>&rdquo;</p>
+      <div class="by">&mdash; Editors&rsquo; pick</div>
+    </div>
+  </div>
+
+  <div class="center" style="margin-top:44px;">
+    <div class="award reveal">
+      <svg class="ribbon" viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEA24D"/><stop offset="1" stop-color="#C56E27"/></linearGradient></defs>
+        <circle cx="20" cy="16" r="12" fill="url(#rb)"/>
+        <circle cx="20" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.7"/>
+        <path d="M14 26 L11 39 L20 33 L29 39 L26 26 Z" fill="#C56E27"/>
+        <path d="M20 10 l1.6 3.6 3.9 .3 -3 2.6 1 3.8 -3.5-2.2 -3.5 2.2 1-3.8 -3-2.6 3.9-.3 Z" fill="#FBF6EC"/>
+      </svg>
+      Backgammon Software Awards &mdash; Best Training Tool, <span class="mono" style="margin-left:2px;">2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section class="band cool center">
+  <div class="narrow reveal">
+    <svg class="envelope" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+      <rect x="4" y="10" width="44" height="32" rx="6" stroke="currentColor" stroke-width="2"/>
+      <path d="M6 13 L26 29 L46 13" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <div class="eyebrow">The Better Backgammon Letter</div>
+    <h2 style="font-size:38px;">One hard position, a few times a year.</h2>
+    <p class="lede" style="margin-top:18px;">We send a single tough position and its rollout truth only when we have something genuinely worth your attention. That&rsquo;s all.</p>
+    <form class="news-form" onsubmit="return handleSub(this);">
+      <input type="email" placeholder="me@example.com" aria-label="Email address" required>
+      <button type="submit">Subscribe</button>
+    </form>
+    <p class="privacy">Your privacy matters to us. We&rsquo;ll only ever use your address to send you this letter, and you can unsubscribe at any time.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="fcols">
+    <div class="fcol">
+      <div class="fbrand">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <rect width="100" height="100" rx="24" fill="url(#nx)"/>
+          <path d="M50 24 L67 66 L33 66 Z" fill="#FBF6EC"/>
+          <circle cx="50" cy="60" r="10" fill="#1E1B18"/>
+        </svg>
+        Better Backgammon
+      </div>
+      <p class="foot-refrain">The dice are luck. The moves aren&rsquo;t.</p>
+    </div>
+    <div class="fcol">
+      <h4>Product</h4>
+      <a href="#pricing">Pricing</a>
+      <a href="#learn">Curriculum</a>
+      <a href="#">Free trial</a>
+      <a href="#">What&rsquo;s new</a>
+    </div>
+    <div class="fcol">
+      <h4>Learn</h4>
+      <a href="#learn">The 20 modules</a>
+      <a href="#">Understanding PR</a>
+      <a href="#press">Reviews</a>
+      <a href="#">The Letter</a>
+    </div>
+    <div class="fcol">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>&copy; 2026 Better Backgammon</span>
+    <span class="mono">Made for players who count their shots.</span>
+  </div>
+</footer>
+
+<script>
+  // gentle scroll-reveal
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  function handleSub(form){
+    var btn = form.querySelector('button');
+    btn.textContent = 'Thank you';
+    btn.disabled = true;
+    form.querySelector('input').disabled = true;
+    return false;
+  }
+</script>
+</body>
+</html>

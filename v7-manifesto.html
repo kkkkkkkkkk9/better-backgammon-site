@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Backgammon — Play the truth.</title>
+<style>
+  :root{
+    --paper:#F6F1E4;        /* warm off-white base */
+    --paper-2:#F0EBDD;      /* cream */
+    --card:#FBF8EF;         /* lighter card */
+    --wheat:#D9C9A3;
+    --orange:#C56E27;       /* recessive brand accent (links/eyebrows) */
+    --orange-soft:#E0883A;
+    --vermilion:#D9542A;    /* the ONE loud full-bleed */
+    --teal:#2E8C8C;
+    --ink:#1E1B18;
+    --ink-soft:#4A443B;
+    --muted:#8A7A5C;
+    --gray:#6B6357;
+    --line:#E2DAC8;
+    --correct-bg:#DBE89C;
+    --correct-fg:#4C6B1F;
+    --mistake-bg:#F5CBB0;
+    --mistake-fg:#D8441C;
+    --lime:#A8C020;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:17px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .narrow{max-width:640px;margin-left:auto;margin-right:auto}
+
+  h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-0.015em;color:var(--ink);margin:0}
+  .serif{font-family:var(--serif)}
+  .italic{font-style:italic}
+  em{font-style:italic}
+  .mono{font-family:var(--mono);font-feature-settings:"tnum" 1}
+  p{margin:0 0 1.1em;color:var(--gray)}
+
+  .eyebrow{
+    font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:0.22em;
+    text-transform:uppercase;color:var(--orange);margin:0 0 22px;
+  }
+  .eyebrow.gray{color:var(--muted)}
+
+  a{color:var(--orange);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  section{padding:104px 0}
+  @media(max-width:820px){section{padding:68px 0}}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;background:rgba(246,241,228,.86);
+    backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-0.01em}
+  .brand sup{font-size:9px;font-family:var(--sans);vertical-align:super;color:var(--muted)}
+  .nav-links{display:flex;gap:26px;align-items:center;font-size:14px}
+  .nav-links a{color:var(--ink-soft)}
+  .nav-links .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange-soft);margin-right:7px;vertical-align:middle}
+  .btn{
+    display:inline-block;background:var(--ink);color:var(--paper);border-radius:100px;
+    padding:11px 22px;font-size:14px;font-weight:600;border:1px solid var(--ink);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn:hover{text-decoration:none;transform:translateY(-1px);background:#000}
+  .btn.orange{background:var(--vermilion);border-color:var(--vermilion);color:#fff}
+  .btn.orange:hover{background:#c8471f}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  @media(max-width:820px){.nav-links a:not(.btn){display:none}}
+
+  /* ---------- HERO ---------- */
+  .hero{text-align:center;padding:96px 0 68px;position:relative;overflow:hidden}
+  .hero:before{
+    content:"";position:absolute;left:50%;top:34%;transform:translateX(-50%);
+    width:920px;max-width:120vw;height:620px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(224,136,58,.20),rgba(224,136,58,0) 72%);
+    z-index:0;pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero h1{
+    font-size:clamp(3.6rem,13.5vw,11.5rem);line-height:.9;letter-spacing:-0.04em;
+    margin:8px 0 4px;
+  }
+  .hero h1 .l2{display:block;font-style:italic;color:var(--ink)}
+  .refrain{
+    font-family:var(--serif);font-style:italic;font-size:clamp(1.25rem,3.4vw,1.9rem);
+    color:var(--ink-soft);margin:26px auto 6px;max-width:24ch;line-height:1.35;
+  }
+  .refrain b{font-style:normal;font-weight:700;color:var(--ink)}
+  .hero-sub{max-width:52ch;margin:22px auto 34px;color:var(--gray);font-size:18px}
+  .hero-sub .chip{
+    font-family:var(--mono);font-size:.82em;padding:2px 9px;border-radius:6px;
+    background:var(--paper-2);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;
+  }
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+
+  /* quiet board artifact */
+  .artifact{margin:66px auto 0;max-width:760px;position:relative}
+  .artifact img{width:100%;display:block;filter:drop-shadow(0 26px 46px rgba(30,27,24,.16))}
+  .artifact figcaption{
+    margin-top:20px;font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+    color:var(--muted);text-align:center;
+  }
+  .artifact .tag{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--card);border:1px solid var(--line);border-radius:100px;
+    padding:6px 16px;font-family:var(--sans);font-size:11.5px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+
+  /* ---------- MANIFESTO ---------- */
+  .manifesto{background:linear-gradient(180deg,var(--paper) 0%,#F3ECDA 100%);text-align:center}
+  .manifesto .body{font-family:var(--serif);font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.5;color:var(--ink-soft)}
+  .manifesto .body .dropcap{
+    float:left;font-family:var(--serif);font-size:5.2rem;line-height:.72;font-style:italic;
+    padding:8px 14px 0 0;color:var(--vermilion);font-weight:700;
+  }
+  .manifesto .body strong{color:var(--ink);font-weight:700}
+  .villain{font-style:italic}
+  .promise{
+    font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin:52px 0 30px;
+  }
+  /* NO list */
+  .nolist{display:flex;flex-direction:column;gap:16px;max-width:640px;margin:0 auto}
+  .no{
+    display:flex;align-items:baseline;justify-content:center;gap:16px;
+    font-family:var(--serif);font-size:clamp(1.3rem,3.2vw,2rem);color:var(--ink);
+    padding-bottom:14px;border-bottom:1px solid var(--line);
+  }
+  .no:last-child{border-bottom:none}
+  .no .x{
+    font-family:var(--sans);font-weight:800;font-size:.72em;color:var(--vermilion);
+    letter-spacing:.02em;flex:0 0 auto;
+  }
+  .no .thing{font-style:italic;color:var(--ink-soft)}
+  .signoff{
+    font-family:var(--serif);font-style:italic;font-size:clamp(1.6rem,4vw,2.6rem);
+    margin:56px 0 8px;color:var(--ink);
+  }
+
+  /* ---------- LOUD BREAK ---------- */
+  .loud{
+    background:var(--vermilion);color:#1b0f08;text-align:center;
+    padding:132px 0;position:relative;overflow:hidden;
+  }
+  .loud:before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(closest-side at 50% 120%,rgba(255,255,255,.22),transparent 70%);
+  }
+  .loud .wrap{position:relative}
+  .loud .eyebrow{color:rgba(27,15,8,.62)}
+  .loud h2{
+    font-size:clamp(2.4rem,7vw,5.4rem);line-height:1.02;letter-spacing:-0.03em;
+    color:#1b0f08;max-width:16ch;margin:0 auto;
+  }
+  .loud .kick{
+    font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2.6vw,1.5rem);
+    margin-top:30px;color:rgba(27,15,8,.82);
+  }
+
+  /* ---------- GENERIC SPLIT ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+  .split.rev .txt{order:2}
+  @media(max-width:820px){.split{grid-template-columns:1fr;gap:40px}.split.rev .txt{order:0}}
+  .lede{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;letter-spacing:-0.02em;margin-bottom:22px}
+  .lede em{color:var(--ink)}
+  .txt p{font-size:17px;max-width:46ch}
+
+  /* board card / drill */
+  .board-card{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;
+    box-shadow:0 22px 44px rgba(30,27,24,.10);
+  }
+  .board-card img{width:100%;display:block;border-radius:12px}
+  .drill-q{
+    font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.4;
+    color:var(--ink);margin:20px 6px 18px;
+  }
+  .opt{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;background:var(--paper);
+  }
+  .opt .name{font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--ink)}
+  .opt .name small{display:block;font-family:var(--mono);font-size:11.5px;font-weight:400;color:var(--muted);margin-top:2px}
+  .opt .eq{font-family:var(--mono);font-size:15px;font-weight:600;white-space:nowrap}
+  .opt.best{border-color:var(--lime);background:#f4f7df}
+  .opt.best .eq{color:var(--correct-fg)}
+  .opt.err .eq{color:var(--mistake-fg)}
+  .opt .badge{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--correct-fg);background:var(--correct-bg);padding:3px 8px;border-radius:6px}
+
+  /* rollout moat stat */
+  .moat{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+  .moat .stat{border-left:2px solid var(--orange-soft);padding:2px 0 2px 14px}
+  .moat .stat b{font-family:var(--mono);font-size:24px;display:block;color:var(--ink);letter-spacing:-.01em}
+  .moat .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* ---------- PRAT diagram ---------- */
+  .prat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+  @media(max-width:560px){.prat{grid-template-columns:1fr}}
+  .prat .p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;text-align:center}
+  .prat .p svg{width:52px;height:52px;color:var(--orange);margin-bottom:12px}
+  .prat .p h4{font-family:var(--serif);font-size:20px;margin:0 0 6px}
+  .prat .p p{font-size:13.5px;margin:0;color:var(--gray)}
+  .prat .p .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:10px}
+
+  /* ---------- CURRICULUM ladder ---------- */
+  .ladder{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:14px}
+  @media(max-width:820px){.ladder{grid-template-columns:1fr}}
+  .group{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 26px 22px}
+  .group .gh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .group .gh h3{font-size:23px}
+  .group .gh .rng{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .group ol{list-style:none;margin:0;padding:0;counter-reset:mod}
+  .group li{
+    display:flex;align-items:baseline;gap:12px;padding:7px 0;font-size:15px;color:var(--ink-soft);
+    border-bottom:1px solid rgba(226,218,200,.5);
+  }
+  .group li:last-child{border-bottom:none}
+  .group li .n{font-family:var(--mono);font-size:12px;color:var(--muted);flex:0 0 24px}
+  .group li:hover{color:var(--ink)}
+  .group .note{font-size:12.5px;color:var(--muted);margin:14px 0 0;font-style:italic}
+
+  /* game type icons row */
+  .gtrow{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:0 0 8px}
+  @media(max-width:720px){.gtrow{grid-template-columns:repeat(3,1fr)}}
+  .gt{text-align:center}
+  .gt svg{width:42px;height:42px;color:var(--ink);margin-bottom:8px}
+  .gt span{display:block;font-size:11.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.02em}
+
+  /* ---------- PR payoff ---------- */
+  .pr{background:linear-gradient(180deg,#F3ECDA,var(--paper));text-align:center}
+  .pr .bignum{font-family:var(--mono);font-size:clamp(3.4rem,9vw,6rem);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+  .pr-meter{max-width:620px;margin:34px auto 0}
+  .pr-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+  .pr-track{height:14px;border-radius:100px;background:linear-gradient(90deg,#4C6B1F,#A8C020 34%,#E0883A 66%,#D8441C);position:relative}
+  .pr-track .you{position:absolute;top:-9px;left:72%;width:2px;height:32px;background:var(--ink)}
+  .pr-track .you:after{content:"you";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--ink)}
+  .pr-track .goal{position:absolute;top:-9px;left:22%;width:2px;height:32px;background:var(--correct-fg)}
+  .pr-track .goal:after{content:"target";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--correct-fg)}
+  .pr-legend{font-size:14px;color:var(--gray);max-width:48ch;margin:40px auto 0}
+
+  /* ---------- PERSONA tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 34px}
+  .tab{
+    font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink-soft);
+    background:var(--card);border:1px solid var(--line);border-radius:100px;padding:9px 18px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab:hover{border-color:var(--muted)}
+  .tab.active{background:var(--vermilion);border-color:var(--vermilion);color:#fff}
+  .panel{display:none;max-width:720px;margin:0 auto;text-align:center;
+    background:var(--card);border:1px solid var(--line);border-radius:22px;padding:44px 40px}
+  .panel.on{display:block}
+  .panel .pe{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
+  .panel h3{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.12;margin-bottom:14px}
+  .panel h3 em{color:var(--ink)}
+  .panel p{font-size:16px;max-width:46ch;margin:0 auto;color:var(--gray)}
+
+  /* ---------- TESTIMONIALS (thought bubbles) ---------- */
+  .voices{background:linear-gradient(180deg,var(--paper),#F3ECDA)}
+  .bubbles{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 26px;margin-top:20px}
+  @media(max-width:820px){.bubbles{grid-template-columns:1fr;max-width:460px;margin-left:auto;margin-right:auto}}
+  .bubble{position:relative}
+  .bubble .think{
+    background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 24px 22px;
+    font-family:var(--serif);font-size:17px;line-height:1.5;color:var(--ink);box-shadow:0 14px 30px rgba(30,27,24,.07);
+  }
+  .bubble .think .eq{font-family:var(--mono);color:var(--mistake-fg);font-style:normal}
+  .bubble .think .eqg{font-family:var(--mono);color:var(--correct-fg);font-style:normal}
+  /* the two trailing dots of a thought bubble */
+  .bubble .tail{position:relative;height:26px;margin-left:34px}
+  .bubble .tail:before,.bubble .tail:after{
+    content:"";position:absolute;background:var(--card);border:1px solid var(--line);border-radius:50%;
+  }
+  .bubble .tail:before{width:15px;height:15px;top:2px;left:0}
+  .bubble .tail:after{width:8px;height:8px;top:16px;left:16px}
+  .bubble .who{display:flex;align-items:center;gap:11px;margin-left:26px;margin-top:8px}
+  .bubble .who .av{width:30px;height:30px;border-radius:50%;background:var(--wheat);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--ink)}
+  .bubble .who .meta b{font-size:13.5px;font-family:var(--sans);color:var(--ink);display:block;line-height:1.2}
+  .bubble .who .meta span{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  /* ---------- FAQ ---------- */
+  .faq{max-width:720px;margin:0 auto}
+  .qa{border-bottom:1px solid var(--line)}
+  .qa button{
+    width:100%;background:none;border:none;text-align:left;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:24px 0;font-family:var(--serif);font-size:21px;font-weight:700;color:var(--ink);
+  }
+  .qa button .sign{font-family:var(--sans);font-size:24px;color:var(--orange);transition:transform .2s ease;flex:0 0 auto}
+  .qa.open button .sign{transform:rotate(45deg)}
+  .qa .ans{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .qa .ans p{font-size:16px;padding:0 0 6px;color:var(--gray)}
+  .qa.open .ans{max-height:340px}
+  .qa .ans .inner{padding-bottom:24px}
+
+  /* ---------- CLOSE ---------- */
+  .close{text-align:center;background:linear-gradient(180deg,#F3ECDA,var(--paper))}
+  .close .big{font-size:clamp(2.4rem,6.5vw,4.6rem);line-height:1.02;letter-spacing:-0.03em;max-width:16ch;margin:0 auto 8px}
+  .close .big em{color:var(--vermilion)}
+  .close .refrain{margin:26px auto 34px}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:#cfc7b6;padding:64px 0 40px}
+  footer .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+  @media(max-width:820px){footer .fgrid{grid-template-columns:1fr 1fr}}
+  footer .brand{color:var(--paper);font-size:22px}
+  footer .tagit{font-family:var(--serif);font-style:italic;color:#a89e8b;margin-top:8px;font-size:15px}
+  footer h5{font-family:var(--sans);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a7f6c;margin:0 0 16px}
+  footer ul{list-style:none;margin:0;padding:0}
+  footer li{margin-bottom:10px;font-size:14px}
+  footer a{color:#cfc7b6}
+  footer a:hover{color:#fff}
+  footer .base{margin-top:48px;padding-top:22px;border-top:1px solid #3a352d;font-family:var(--mono);font-size:12px;color:#8a7f6c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  .center{text-align:center}
+  .maxhead{max-width:18ch;margin:0 auto}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">Better&nbsp;Backgammon<sup>®</sup></div>
+    <div class="nav-links">
+      <a href="#manifesto"><span class="dot"></span>Manifesto</a>
+      <a href="#drill"><span class="dot"></span>The&nbsp;drill</a>
+      <a href="#ladder"><span class="dot"></span>Curriculum</a>
+      <a href="#faq"><span class="dot"></span>Doubts</a>
+      <a class="btn orange" href="#start">Start drilling</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow gray">A drilling curriculum for serious players</p>
+    <h1>Play the<span class="l2">truth.</span></h1>
+    <p class="refrain"><b>The dice are luck.</b> The moves aren&rsquo;t.</p>
+    <p class="hero-sub">Better Backgammon is the trainer that turns real positions into drills, so the winning move becomes the one you see first.</p>
+    <div class="cta-row">
+      <a class="btn orange" href="#start">Start drilling &rarr;</a>
+      <a class="btn ghost" href="#manifesto">Read the manifesto</a>
+    </div>
+
+    <figure class="artifact">
+      <span class="tag">One position &middot; one truth</span>
+      <img src="./assets/boards/board-mono-drill-hl.svg" alt="Line-art backgammon board with the two best-move checkers ringed">
+      <figcaption>Two checkers ringed. Not a guess &mdash; a rollout. Every drill in the course looks like this.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ================= MANIFESTO ================= -->
+<section class="manifesto" id="manifesto">
+  <div class="wrap narrow">
+    <p class="eyebrow">Our manifesto</p>
+    <p class="body">
+      <span class="dropcap">T</span>here is a lie every losing player tells themselves, and it is always the same three words: <span class="villain">&ldquo;I got unlucky.&rdquo;</span> It is the most comfortable sentence in the game &mdash; it costs nothing, explains everything, and teaches you nothing. We built Better Backgammon to take that sentence away from you. Because behind almost every roll you cursed was a move you could have played better, and a number that proves it. <strong>Variance is real. It is also the alibi you hide your mistakes behind.</strong>
+    </p>
+
+    <p class="promise">So here is what we refuse</p>
+    <div class="nolist">
+      <div class="no"><span class="x">NO</span><span class="thing">memorizing openings blind</span></div>
+      <div class="no"><span class="x">NO</span><span class="thing">playing on feel, vibes, or gut</span></div>
+      <div class="no"><span class="x">NO</span><span class="thing">&ldquo;that&rsquo;s just how I&rsquo;ve always played it&rdquo;</span></div>
+      <div class="no"><span class="x">NO</span><span class="thing">bots that play the game for you</span></div>
+      <div class="no"><span class="x">NO</span><span class="thing">walls of text you read once and forget</span></div>
+      <div class="no"><span class="x">NO</span><span class="thing">excuses dressed up as bad beats</span></div>
+    </div>
+
+    <p class="signoff">Stop guessing. Start knowing.</p>
+    <a class="btn orange" href="#drill">Show me a real one &rarr;</a>
+  </div>
+</section>
+
+<!-- ================= LOUD BREAK ================= -->
+<section class="loud">
+  <div class="wrap">
+    <p class="eyebrow">The uncomfortable part</p>
+    <h2>Luck is the story you tell <em style="font-style:italic">after</em> you&rsquo;ve already lost.</h2>
+    <p class="kick">The winner rolled the same dice. They just left fewer shots.</p>
+  </div>
+</section>
+
+<!-- ================= REFRAME ================= -->
+<section id="reframe">
+  <div class="wrap split rev">
+    <div class="txt">
+      <p class="eyebrow">Not a bot. Not a textbook.</p>
+      <h2 class="lede">It&rsquo;s an extension of your <em>intuition.</em></h2>
+      <p>XG and GNU already tell you what you should have done, <em>after</em> the game is lost. Better Backgammon does the opposite &mdash; it takes the engine&rsquo;s rollout truth and drills it into you <em>before</em> the position ever appears on your board.</p>
+      <p>You are not adopting software. You are training the part of you that decides in four seconds, over the board, with a clock running &mdash; until the right move stops being a calculation and starts being a reflex.</p>
+    </div>
+    <div>
+      <figure class="artifact" style="margin:0">
+        <img src="./assets/boards/board-mono-opening.svg" alt="Line-art backgammon board, opening position" style="filter:drop-shadow(0 20px 38px rgba(30,27,24,.14))">
+        <figcaption>The same board you already know &mdash; seen the way an engine sees it.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE DRILL (mechanism + moat) ================= -->
+<section id="drill" style="background:linear-gradient(180deg,var(--paper),#F3ECDA)">
+  <div class="wrap split">
+    <div class="board-card">
+      <img src="./assets/boards/board-mono-drill.svg" alt="Line-art backgammon board mid-drill">
+      <p class="drill-q">&ldquo;Should you slot the low-value 2-point, or build for the high-value 4-point?&rdquo;</p>
+      <div class="opt best">
+        <div class="name">Build the 4-point <small>24/20 13/11</small></div>
+        <div style="display:flex;align-items:center;gap:10px"><span class="badge">Best</span><span class="eq">+0.412</span></div>
+      </div>
+      <div class="opt err">
+        <div class="name">Slot the 2-point <small>13/11 6/4</small></div>
+        <div class="eq">&minus;0.06</div>
+      </div>
+      <p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin:14px 6px 4px">rollout: 1296 games &middot; XG2 &middot; 4-ply</p>
+    </div>
+    <div class="txt">
+      <p class="eyebrow">Just drill</p>
+      <h2 class="lede">The engine settles the <em>truth.</em> You just build the reflex.</h2>
+      <p>Every drill is a real position with a computer-verified best move and an exact price for getting it wrong. You choose. You find out what it cost. You do it again &mdash; hundreds of times per module, thousands across the course. <em>Repetition builds pattern recognition.</em></p>
+      <p>No board is invented. No answer is an opinion. Behind that quiet green &ldquo;+0.412&rdquo; sits a rollout of over a thousand games. That&rsquo;s the moat: you&rsquo;re not learning what a coach thinks &mdash; you&rsquo;re learning what the dice actually do.</p>
+      <div class="moat">
+        <div class="stat"><b>1296</b><span>games per rollout</span></div>
+        <div class="stat"><b>0.00</b><span>the bots&rsquo; error rate</span></div>
+        <div class="stat"><b>&infin;</b><span>times you&rsquo;ll drill it</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRAT + game-type frame ================= -->
+<section id="frame">
+  <div class="wrap center">
+    <p class="eyebrow">The named principles you&rsquo;ll drill</p>
+    <h2 class="lede maxhead">A move that&rsquo;s brilliant in a blitz might be <em>terrible</em> in a holding game.</h2>
+    <p class="narrow" style="margin:0 auto 8px">Strong players recognize what kind of game they&rsquo;re in and adjust accordingly. Every position tends toward one of six game types &mdash; and every module teaches the reflexes that type demands.</p>
+  </div>
+
+  <div class="wrap" style="margin-top:50px">
+    <div class="gtrow">
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34 L30 12"/><path d="M22 12 L30 12 L30 20"/><path d="M8 40 L40 40"/></svg>
+        <span>racing</span>
+      </div>
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8 v26"/><circle cx="24" cy="14" r="4"/><path d="M12 26 a12 12 0 0 0 24 0"/><path d="M8 26 h8 M32 26 h8"/></svg>
+        <span>holding</span>
+      </div>
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6 L14 26 H24 L20 42 L36 20 H26 Z"/></svg>
+        <span>blitz</span>
+      </div>
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="20" width="9" height="9"/><rect x="19" y="20" width="9" height="9"/><rect x="30" y="20" width="9" height="9"/><rect x="13" y="30" width="9" height="9"/><rect x="24" y="30" width="9" height="9"/></svg>
+        <span>priming</span>
+      </div>
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 12 L14 12 A8 8 0 0 0 14 28 L40 28"/><path d="M22 20 L14 12 M22 20 L14 28"/></svg>
+        <span>back game</span>
+      </div>
+      <div class="gt">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 34 L24 20 L38 34"/><path d="M24 20 V8"/><path d="M10 40 h28"/></svg>
+        <span>bear-off</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="max-width:840px;margin-top:56px">
+    <p class="eyebrow center">PRAT &mdash; run all three before you touch the cube</p>
+    <div class="prat">
+      <div class="p">
+        <span class="k">R</span>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30 L26 14 L34 22"/><path d="M28 14 L34 14 L34 20"/><circle cx="10" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="20" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="30" cy="34" r="2.2" fill="currentColor" stroke="none"/></svg>
+        <h4>Race</h4>
+        <p>Who&rsquo;s ahead in the pip count &mdash; and by how much?</p>
+      </div>
+      <div class="p">
+        <span class="k">P</span>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 36 L20 14 L28 36" /><path d="M20 36 L28 14 L36 36"/><path d="M8 40 h32"/></svg>
+        <h4>Position</h4>
+        <p>Whose structure is stronger &mdash; points made, blots, timing?</p>
+      </div>
+      <div class="p">
+        <span class="k">T</span>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8 L24 30"/><path d="M18 22 L24 30 L30 22"/><circle cx="24" cy="38" r="3.4"/></svg>
+        <h4>Threats</h4>
+        <p>What can either side do <em>next</em> &mdash; who&rsquo;s about to strike?</p>
+      </div>
+    </div>
+    <p class="center narrow" style="margin:30px auto 0;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink-soft)">
+      &ldquo;Count shots before you leave one.&rdquo; Of 36 rolls, a direct shot is hit by <span class="mono" style="font-style:normal">11</span>.
+    </p>
+  </div>
+</section>
+
+<!-- ================= CURRICULUM LADDER ================= -->
+<section id="ladder" style="background:linear-gradient(180deg,var(--paper),#F3ECDA)">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">The curriculum</p>
+      <h2 class="lede maxhead">Twenty modules that <em>build on each other.</em></h2>
+      <p class="narrow" style="margin:0 auto 12px">Not a pile of tips. A connected system &mdash; Foundations up through the Cube, each module hundreds of positions deep. Follow your curiosity and your weaknesses.</p>
+    </div>
+
+    <div class="ladder" style="margin-top:44px">
+      <div class="group">
+        <div class="gh"><h3>Foundations</h3><span class="rng">01&ndash;05</span></div>
+        <ol>
+          <li><span class="n">01</span> Opening Rolls</li>
+          <li><span class="n">02</span> Slotting</li>
+          <li><span class="n">03</span> Splitting &amp; Running</li>
+          <li><span class="n">04</span> Point Making</li>
+          <li><span class="n">05</span> Reading the Opponent</li>
+        </ol>
+        <p class="note">The 15 opening rolls, point-making priorities, reading structure. &ldquo;The 5-point is the most valuable point on the board.&rdquo;</p>
+      </div>
+
+      <div class="group">
+        <div class="gh"><h3>Game Types</h3><span class="rng">06&ndash;11</span></div>
+        <ol>
+          <li><span class="n">06</span> Pure Racing</li>
+          <li><span class="n">07</span> Holding Games</li>
+          <li><span class="n">08</span> Blitzes</li>
+          <li><span class="n">09</span> Priming Games</li>
+          <li><span class="n">10</span> Back Games</li>
+          <li><span class="n">11</span> Endgame Contact</li>
+        </ol>
+        <p class="note">The heart of the curriculum: recognize the game you&rsquo;re in and adjust. &ldquo;In a race, pips are everything.&rdquo;</p>
+      </div>
+
+      <div class="group">
+        <div class="gh"><h3>Advanced Decisions</h3><span class="rng">12&ndash;15</span></div>
+        <ol>
+          <li><span class="n">12</span> Hitting &amp; Shot-Leaving</li>
+          <li><span class="n">13</span> Gammon Play</li>
+          <li><span class="n">14</span> Defensive Play</li>
+          <li><span class="n">15</span> Bar Play</li>
+        </ol>
+        <p class="note">&ldquo;Hit loose when ahead.&rdquo; &ldquo;When you run, go far.&rdquo; The judgement calls that separate the field.</p>
+      </div>
+
+      <div class="group">
+        <div class="gh"><h3>Cube Strategy</h3><span class="rng">16&ndash;20</span></div>
+        <ol>
+          <li><span class="n">16</span> Cube Basics</li>
+          <li><span class="n">17</span> Racing Cube</li>
+          <li><span class="n">18</span> Positional Cube</li>
+          <li><span class="n">19</span> Advanced Cube</li>
+          <li><span class="n">20</span> Cube-Aware Play</li>
+        </ol>
+        <p class="note">The 8-9-12 rule. Woolsey&rsquo;s Law: &ldquo;When you can&rsquo;t tell whether it&rsquo;s a take or a pass &mdash; double.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PR PAYOFF ================= -->
+<section class="pr" id="pr">
+  <div class="wrap narrow">
+    <p class="eyebrow">The number that doesn&rsquo;t lie</p>
+    <div class="bignum">PR&nbsp;<span style="color:var(--muted)">8&ndash;12</span> &rarr; <span style="color:var(--correct-fg)">2&ndash;4</span></div>
+    <p style="margin-top:20px">Your PR is your error rate &mdash; the average equity you throw away per decision. The bots play near <span class="mono">0</span>. Most players live at <span class="mono">8&ndash;12</span>. Every drill you clear pulls it down.</p>
+
+    <div class="pr-meter">
+      <div class="pr-track">
+        <div class="goal"></div>
+        <div class="you"></div>
+      </div>
+      <div class="pr-scale"><span>2</span><span>4</span><span>7</span><span>10</span><span>12+</span></div>
+    </div>
+    <p class="pr-legend">World-class sits at <span class="mono">2&ndash;4</span>. Strong club players, <span class="mono">5&ndash;7</span>. It is the one metric that can&rsquo;t be argued with &mdash; and the only scoreboard that keeps score of your <em>decisions</em>, not your dice.</p>
+  </div>
+</section>
+
+<!-- ================= PERSONA TABS ================= -->
+<section id="who">
+  <div class="wrap center">
+    <p class="eyebrow">Who it&rsquo;s for</p>
+    <h2 class="lede maxhead" style="margin-bottom:34px">For players who&hellip;</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-p="p1">&hellip;lose to people they should beat</button>
+      <button class="tab" data-p="p2">&hellip;keep making the same mistake</button>
+      <button class="tab" data-p="p3">&hellip;already read the books</button>
+      <button class="tab" data-p="p4">&hellip;want a number that goes down</button>
+    </div>
+
+    <div class="panel on" id="p1">
+      <p class="pe">The one who blames the dice</p>
+      <h3>You don&rsquo;t have a luck problem. You have a <em>shot-leaving</em> problem.</h3>
+      <p>Module 12 &mdash; Hitting &amp; Shot-Leaving &mdash; drills the exact positions where you&rsquo;re bleeding equity without noticing. &ldquo;Count shots before you leave one.&rdquo;</p>
+    </div>
+    <div class="panel" id="p2">
+      <p class="pe">The plateaued club player</p>
+      <h3>Repetition builds <em>pattern recognition.</em></h3>
+      <p>You know the principle. You still misplay it under a clock. Hundreds of practice positions per module turn &ldquo;I know that&rdquo; into &ldquo;I saw that instantly.&rdquo;</p>
+    </div>
+    <div class="panel" id="p3">
+      <p class="pe">The well-read theorist</p>
+      <h3>Theory is a <em>toolkit</em>, not a textbook you read once.</h3>
+      <p>You&rsquo;ve read Robertie and Magriel. This is where the words become reflexes &mdash; interactive, visual, built for learning by doing. The best players never stop learning.</p>
+    </div>
+    <div class="panel" id="p4">
+      <p class="pe">The tournament grinder</p>
+      <h3>Watch your PR fall, decision by <em>decision.</em></h3>
+      <p>You track your error rate already. Better Backgammon is the training ground that moves it &mdash; the bridge from post-game analysis to over-the-board instinct.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS (thought bubbles) ================= -->
+<section class="voices" id="voices">
+  <div class="wrap center">
+    <p class="eyebrow">The player&rsquo;s inner voice</p>
+    <h2 class="lede maxhead">What it sounds like when the reflex <em>lands.</em></h2>
+    <div class="bubbles">
+      <div class="bubble">
+        <div class="think">I used to slot on instinct and pray. Now I <span class="eqg">see</span> the 4-point build before I&rsquo;ve finished picking up the dice.</div>
+        <div class="tail"></div>
+        <div class="who"><div class="av">M</div><div class="meta"><b>Club player, 4 yrs</b><span>PR 11 &rarr; 6</span></div></div>
+      </div>
+      <div class="bubble">
+        <div class="think">The first time a drill priced my &ldquo;obvious&rdquo; move at <span class="eq">&minus;0.14</span>, it stung. Then I stopped losing that way.</div>
+        <div class="tail"></div>
+        <div class="who"><div class="av">S</div><div class="meta"><b>Tournament regular</b><span>PR 8 &rarr; 4.5</span></div></div>
+      </div>
+      <div class="bubble">
+        <div class="think">I&rsquo;d read the books twice. Drilling was the first thing that made me <span class="eqg">recognize</span> a holding game while I was still in one.</div>
+        <div class="tail"></div>
+        <div class="who"><div class="av">R</div><div class="meta"><b>Returning after 12 yrs</b><span>PR 14 &rarr; 7</span></div></div>
+      </div>
+    </div>
+    <p style="margin-top:44px;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ink-soft)">&ldquo;I stopped saying I got unlucky.&rdquo;</p>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center"><p class="eyebrow">Say it to my face</p><h2 class="lede" style="margin-bottom:44px">The doubts, answered.</h2></div>
+    <div class="faq">
+      <div class="qa open">
+        <button>Isn&rsquo;t this just XG or GNU? <span class="sign">+</span></button>
+        <div class="ans"><div class="inner"><p>No &mdash; those are <em>analyzers</em>. They tell you what you should have done after the game is over. Better Backgammon uses the same rollout truth, but front-loads it: we drill the positions <em>before</em> they cost you, so the right move is already a reflex when the clock is running. Analysis is the autopsy. This is the training.</p></div></div>
+      </div>
+      <div class="qa">
+        <button>I already know the theory. <span class="sign">+</span></button>
+        <div class="ans"><div class="inner"><p>Knowing and doing are different muscles. You know the 5-point is the most valuable point on the board &mdash; but do you make the right point <em>instantly</em>, under pressure, in a game type you only half-recognized? Repetition builds pattern recognition. This is where theory becomes instinct.</p></div></div>
+      </div>
+      <div class="qa">
+        <button>Won&rsquo;t drilling make me play like a robot? <span class="sign">+</span></button>
+        <div class="ans"><div class="inner"><p>The opposite. Robotic play is memorizing openings blind and forcing them into every game. Drilling teaches you to <em>read the game type</em> &mdash; a move that&rsquo;s brilliant in a blitz is terrible in a holding game &mdash; so you adjust with judgement, not a lookup table.</p></div></div>
+      </div>
+      <div class="qa">
+        <button>So you&rsquo;re saying luck doesn&rsquo;t matter? <span class="sign">+</span></button>
+        <div class="ans"><div class="inner"><p>Luck decides single games. Skill decides the match, the season, the rating. The dice are luck &mdash; genuinely, and we&rsquo;d never pretend otherwise. But the moves aren&rsquo;t. Over a thousand rolls the variance washes out and only your PR is left standing.</p></div></div>
+      </div>
+      <div class="qa">
+        <button>Does it play the game for me? <span class="sign">+</span></button>
+        <div class="ans"><div class="inner"><p>Never. A bot that plays for you makes <em>you</em> weaker. This is a curriculum &mdash; you study positions, make decisions, and understand the results. The engine settles the truth; you build the intuition.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLOSE ================= -->
+<section class="close" id="start">
+  <div class="wrap narrow">
+    <p class="eyebrow">Restate the values, then decide</p>
+    <h2 class="big">No vibes. No excuses. <em>Just the truth,</em> drilled in.</h2>
+    <p class="refrain"><b>The dice are luck.</b> The moves aren&rsquo;t.</p>
+    <div class="cta-row"><a class="btn orange" href="#">Start drilling &rarr;</a><a class="btn ghost" href="#ladder">See the 20 modules</a></div>
+    <p style="margin-top:22px;font-family:var(--mono);font-size:12.5px;color:var(--muted)">thousands of positions &middot; every answer a rollout &middot; one number that goes down</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="brand">Better Backgammon<sup style="font-size:9px">&reg;</sup></div>
+        <p class="tagit">Stop guessing. Start knowing.</p>
+      </div>
+      <div>
+        <h5>The Course</h5>
+        <ul>
+          <li><a href="#ladder">20 modules</a></li>
+          <li><a href="#drill">How a drill works</a></li>
+          <li><a href="#pr">The PR metric</a></li>
+          <li><a href="#frame">PRAT &amp; principles</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Believe it</h5>
+        <ul>
+          <li><a href="#manifesto">Our manifesto</a></li>
+          <li><a href="#faq">The doubts</a></li>
+          <li><a href="#voices">Player voices</a></li>
+          <li><a href="#who">Who it&rsquo;s for</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Start</h5>
+        <ul>
+          <li><a href="#start">Start drilling</a></li>
+          <li><a href="#">Sign in</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="base">
+      <span>&copy; Better Backgammon 2026 &middot; every answer backed by a rollout</span>
+      <span>The dice are luck. The moves aren&rsquo;t.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.qa button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var qa = b.parentElement;
+      var open = qa.classList.contains('open');
+      document.querySelectorAll('.qa').forEach(function(x){x.classList.remove('open')});
+      if(!open) qa.classList.add('open');
+    });
+  });
+  // Persona tabs
+  document.querySelectorAll('#tabs .tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('#tabs .tab').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on')});
+      t.classList.add('active');
+      document.getElementById(t.dataset.p).classList.add('on');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Backgammon — Signal</title>
+<style>
+  :root{
+    --ink:#0B0F17;            /* near-black headline */
+    --ink-2:#141A24;
+    --navy:#12223A;           /* deep navy band */
+    --navy-2:#0E1B30;         /* darker frame */
+    --navy-3:#0A1526;         /* deepest */
+    --line-navy:#26466E;
+    --white:#FFFFFF;
+    --paper:#FBFBFD;
+    --body:#5B6472;           /* light-gray body on white */
+    --body-dark:#9FB0C9;      /* body on navy */
+    --hair:#ECEEF2;
+    /* accents — used ONLY inside product art */
+    --red:#F0492B;            /* blunder */
+    --magenta:#B24BF3;
+    --green:#1FBF5C;          /* on-time / best */
+    --purple:#8B5CF6;         /* PR */
+    --orange:#E0883A;         /* board/brand */
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;
+    --sans:"Inter",-apple-system,"SF Pro Display",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);
+    -webkit-font-smoothing:antialiased;line-height:1.5;letter-spacing:-0.011em;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+  .band{padding:112px 0}
+  .band.white{background:var(--white)}
+  .band.paper{background:var(--paper)}
+  .band.navy{background:var(--navy);color:#EAF0FA}
+  .band.navy .kicker{color:var(--body-dark)}
+  .band.navy p.body{color:var(--body-dark)}
+
+  /* ---- type scale ---- */
+  h1,h2,h3{margin:0;font-weight:800;letter-spacing:-0.035em;line-height:1.02}
+  h1{font-size:clamp(44px,7.2vw,86px)}
+  h2{font-size:clamp(34px,4.6vw,58px)}
+  h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-0.03em}
+  .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:0.16em;text-transform:uppercase;color:#9AA3B2;font-weight:600;margin:0 0 22px}
+  p.body{font-size:19px;color:var(--body);max-width:60ch;margin:22px 0 0}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+  .center{text-align:center}
+  .center p.body{margin-left:auto;margin-right:auto}
+
+  /* ---- buttons ---- */
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16px;
+    padding:15px 26px;border-radius:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .16s ease, box-shadow .16s ease}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-light{background:#fff;color:var(--ink)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn .plane{width:16px;height:16px}
+
+  /* ---- nav ---- */
+  nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.82);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--hair)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-0.03em;font-size:18px}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--navy);display:grid;place-items:center;box-shadow:0 2px 8px rgba(18,34,58,.35)}
+  .navlinks{display:flex;gap:30px;font-size:15px;font-weight:600}
+  .navlinks a{color:#3B424E;text-decoration:none}
+  .navlinks a:hover{color:var(--ink)}
+  .nav-cta{font-size:14.5px;padding:10px 18px}
+  @media(max-width:820px){.navlinks{display:none}}
+
+  /* ================= HERO ================= */
+  .hero{position:relative;overflow:hidden;background:
+     radial-gradient(120% 90% at 50% -10%, #1a3255 0%, var(--navy) 42%, var(--navy-3) 100%);
+     color:#EAF0FA;padding:78px 0 96px}
+  .hero .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 30px}
+  .badge{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:#B9C7DE;
+    border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.03)}
+  .hero h1{color:#fff;text-align:center}
+  .hero .sub{text-align:center;max-width:33ch;margin:24px auto 0;color:#B9C7DE;font-size:20px}
+  .hero .refrain{text-align:center;font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:#7C93B4;margin:20px auto 0}
+  .hero-cta{display:flex;gap:12px;justify-content:center;margin:34px 0 8px}
+
+  /* stage: board + orbiting cards */
+  .stage{position:relative;max-width:900px;margin:52px auto 0;padding:0 10px}
+  .stage .boardwrap{position:relative;z-index:2;border-radius:22px;overflow:hidden;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05);}
+  .stage img.board{display:block;width:100%;height:auto}
+
+  /* orbiting insight cards */
+  .chip{position:absolute;z-index:4;background:rgba(20,31,52,.92);
+    border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:11px 15px;
+    backdrop-filter:blur(6px);box-shadow:0 16px 40px -12px rgba(0,0,0,.65);
+    min-width:112px}
+  .chip .lbl{font-size:11px;font-weight:600;color:#93A3BE;letter-spacing:.02em;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .chip .val{font-family:var(--mono);font-size:17px;font-weight:700;color:#fff;letter-spacing:-0.02em}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .g-red{box-shadow:0 0 0 1px rgba(240,73,43,.4), 0 12px 34px -8px rgba(240,73,43,.55), 0 16px 40px -12px rgba(0,0,0,.6)}
+  .g-red .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .g-red .val{color:#FF8A6E}
+  .g-green{box-shadow:0 0 0 1px rgba(31,191,92,.4), 0 12px 34px -8px rgba(31,191,92,.5), 0 16px 40px -12px rgba(0,0,0,.6)}
+  .g-green .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .g-green .val{color:#5BE58E}
+  .g-purple{box-shadow:0 0 0 1px rgba(139,92,246,.45), 0 12px 34px -8px rgba(139,92,246,.55), 0 16px 40px -12px rgba(0,0,0,.6)}
+  .g-purple .dot{background:var(--purple);box-shadow:0 0 10px var(--purple)}
+  .g-purple .val{color:#C4B0FF}
+  .g-orange{box-shadow:0 0 0 1px rgba(224,136,58,.42), 0 12px 34px -8px rgba(224,136,58,.5), 0 16px 40px -12px rgba(0,0,0,.6)}
+  .g-orange .dot{background:var(--orange);box-shadow:0 0 10px var(--orange)}
+  .g-orange .val{color:#F4B270}
+
+  /* cube chip */
+  .cube{position:absolute;z-index:5;width:74px;height:74px;border-radius:18px;
+    background:linear-gradient(150deg,#20344f,#101f36);border:1px solid rgba(255,255,255,.14);
+    display:grid;place-items:center;box-shadow:0 0 0 1px rgba(224,136,58,.35),0 18px 44px -12px rgba(224,136,58,.4),0 20px 50px -14px rgba(0,0,0,.7)}
+  .cube svg{width:100%;height:100%;color:#F4B270}
+
+  /* positions */
+  .c1{top:6%;left:-4%}
+  .c2{top:30%;right:-6%}
+  .c3{bottom:16%;left:-6%}
+  .c4{bottom:2%;right:2%}
+  .c5{top:-3%;right:14%}
+  .c6{bottom:-4%;left:26%}
+  .cubepos{top:44%;left:38%}
+  .depth{opacity:.96}
+  .float{animation:fl 6s ease-in-out infinite}
+  .float.b{animation-duration:7.5s;animation-delay:-2s}
+  .float.c{animation-duration:8.5s;animation-delay:-4s}
+  @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @media(prefers-reduced-motion:reduce){.float{animation:none}}
+
+  @media(max-width:820px){
+    .stage{max-width:520px}
+    .chip{position:static;display:inline-flex;flex-direction:column;margin:8px 6px 0;min-width:132px;vertical-align:top}
+    .cube{position:static;display:inline-grid;margin:12px 6px 0;vertical-align:top}
+    .orbit-mobile{text-align:center;margin-top:16px}
+    .float{animation:none}
+  }
+
+  /* ================= generic feature cards ================= */
+  .lead{max-width:20ch}
+  .lead-wide{max-width:24ch}
+
+  /* press / quote wall */
+  .quote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+  .qcard{background:var(--paper);border:1px solid var(--hair);border-radius:22px;padding:26px 24px}
+  .qcard .stars{color:var(--orange);font-size:13px;letter-spacing:2px;margin-bottom:12px}
+  .qcard p{margin:0;font-size:16.5px;color:#2A303A;line-height:1.5}
+  .qcard .who{margin-top:16px;font-size:14px;color:#8B93A0;font-weight:600}
+  .qcard .who b{color:var(--ink);font-weight:700}
+  .presswall{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:40px}
+  .presswall span{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:#7C93B4;
+    border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 18px;background:rgba(255,255,255,.02)}
+  @media(max-width:820px){.quote-grid{grid-template-columns:1fr}}
+
+  /* ---- claim -> number -> visual triple ---- */
+  .triple{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;margin-top:56px}
+  .triple.flip .tvisual{order:-1}
+  .tnum{font-family:var(--mono);font-size:64px;font-weight:700;letter-spacing:-0.04em;line-height:1}
+  .tnum.red{color:#FF8A6E}
+  .tnum.green{color:#5BE58E}
+  .tnum.purple{color:#C4B0FF}
+  .triple .claim{font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.12;color:#fff;margin:0 0 14px}
+  .triple .tbody{color:var(--body-dark);font-size:17px;margin:16px 0 0;max-width:44ch}
+  .tvisual{background:linear-gradient(160deg,#16273f,#0d1a2e);border:1px solid var(--line-navy);
+    border-radius:24px;padding:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .tvisual img{display:block;width:100%;border-radius:14px;box-shadow:0 20px 50px -22px rgba(0,0,0,.7)}
+  .verify-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  @media(max-width:820px){.triple{grid-template-columns:1fr;gap:22px}.triple.flip .tvisual{order:0}}
+
+  /* mini move rows inside tvisual */
+  .moverow{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px 16px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-bottom:10px}
+  .moverow:last-child{margin-bottom:0}
+  .moverow .mv{font-family:var(--mono);font-size:16px;font-weight:700;color:#EAF0FA}
+  .moverow .eq{font-family:var(--mono);font-size:14px;font-weight:700}
+  .moverow.best{border-color:rgba(31,191,92,.4);box-shadow:0 0 24px -10px rgba(31,191,92,.6)}
+  .moverow.best .eq{color:#5BE58E}
+  .moverow.bad{border-color:rgba(240,73,43,.35)}
+  .moverow.bad .eq{color:#FF8A6E}
+  .tag{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border-radius:7px;text-transform:uppercase}
+  .tag.g{color:#5BE58E;background:rgba(31,191,92,.12)}
+  .tag.r{color:#FF8A6E;background:rgba(240,73,43,.12)}
+
+  /* ---- friction steps (white) ---- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
+  .step{border:1px solid var(--hair);border-radius:22px;padding:28px;background:#fff}
+  .step .n{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--orange)}
+  .step h3{margin:14px 0 8px;font-size:20px}
+  .step p{margin:0;color:var(--body);font-size:15.5px}
+  @media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+  /* ---- passport / PR (dark) ---- */
+  .passport{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;margin-top:52px}
+  .prpanel{background:linear-gradient(165deg,#1a1233,#120c26);border:1px solid #34275c;border-radius:26px;padding:34px;
+    box-shadow:0 30px 70px -30px rgba(139,92,246,.4)}
+  .prpanel .cap{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#B7A6E8;text-transform:uppercase}
+  .prbig{font-family:var(--mono);font-size:72px;font-weight:700;color:#fff;letter-spacing:-0.04em;line-height:1;margin:10px 0 4px}
+  .prbig small{font-size:24px;color:#8B7BC0}
+  .prbars{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:26px}
+  .prbars .bar{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(#8B5CF6,#5B3EAF)}
+  .prscale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#8B7BC0;margin-top:10px}
+  .prmeta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .pmchip{font-family:var(--mono);font-size:12.5px;color:#C4B0FF;border:1px solid #34275c;border-radius:10px;padding:8px 12px}
+  @media(max-width:820px){.passport{grid-template-columns:1fr;gap:26px}}
+
+  /* ---- game types (white) ---- */
+  .gt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+  .gt{position:relative;border:1px solid var(--hair);border-radius:22px;padding:26px;background:#fff;
+    transition:transform .18s ease, box-shadow .18s ease}
+  .gt:hover{transform:translateY(-4px);box-shadow:0 22px 50px -26px rgba(11,15,23,.28)}
+  .gt .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px}
+  .gt .ico svg{width:26px;height:26px}
+  .gt h3{font-size:20px;margin:0 0 6px}
+  .gt p{margin:0;color:var(--body);font-size:15px}
+  .gt .eq{display:block;margin-top:14px;font-family:var(--mono);font-size:12.5px;color:#9AA3B2}
+  .i-orange{background:rgba(224,136,58,.12);color:var(--orange);box-shadow:0 0 22px -6px rgba(224,136,58,.5)}
+  .i-red{background:rgba(240,73,43,.12);color:var(--red);box-shadow:0 0 22px -6px rgba(240,73,43,.5)}
+  .i-green{background:rgba(31,191,92,.12);color:#159A48;box-shadow:0 0 22px -6px rgba(31,191,92,.5)}
+  .i-purple{background:rgba(139,92,246,.14);color:#7C4DE0;box-shadow:0 0 22px -6px rgba(139,92,246,.5)}
+  .i-navy{background:rgba(18,34,58,.08);color:var(--navy);box-shadow:0 0 22px -6px rgba(18,34,58,.35)}
+  .i-teal{background:rgba(46,140,140,.14);color:#2E8C8C;box-shadow:0 0 22px -6px rgba(46,140,140,.5)}
+  @media(max-width:820px){.gt-grid{grid-template-columns:1fr}}
+
+  /* ---- ladder (dark, inside game types band footer) ---- */
+  .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+  .lgroup{border:1px solid var(--hair);border-radius:18px;padding:20px}
+  .lgroup .t{font-weight:800;font-size:16px;letter-spacing:-0.02em}
+  .lgroup .r{font-family:var(--mono);font-size:11px;color:#9AA3B2;margin:3px 0 12px}
+  .lgroup ul{margin:0;padding:0;list-style:none}
+  .lgroup li{font-size:13.5px;color:var(--body);padding:5px 0;border-top:1px solid var(--hair)}
+  @media(max-width:820px){.ladder{grid-template-columns:1fr 1fr}}
+
+  /* ---- FAQ (dark) ---- */
+  .faq{max-width:760px;margin:44px auto 0}
+  .fitem{border-bottom:1px solid rgba(255,255,255,.12)}
+  .fq{width:100%;text-align:left;background:none;border:0;color:#EAF0FA;font-family:var(--sans);
+    font-size:20px;font-weight:700;letter-spacing:-0.02em;padding:24px 40px 24px 0;cursor:pointer;position:relative}
+  .fq::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:24px;color:#7C93B4;transition:transform .2s}
+  .fitem.open .fq::after{content:"–"}
+  .fa{max-height:0;overflow:hidden;transition:max-height .28s ease}
+  .fa p{margin:0 0 24px;color:var(--body-dark);font-size:17px;max-width:64ch}
+
+  /* ---- social proof (white) ---- */
+  .masonry{columns:3;column-gap:16px;margin-top:44px}
+  .tw{break-inside:avoid;margin-bottom:16px;border:1px solid var(--hair);border-radius:20px;padding:22px;background:#fff}
+  .tw .hd{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+  .tw .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .tw .nm{font-weight:700;font-size:14.5px;line-height:1.1}
+  .tw .hn{font-size:12.5px;color:#9AA3B2;font-family:var(--mono)}
+  .tw p{margin:0;font-size:15px;color:#2A303A;line-height:1.5}
+  .tw .stars{color:var(--orange);font-size:12px;letter-spacing:2px;margin-bottom:8px}
+  .tw .mono{color:var(--purple);font-weight:700}
+  .proofpill{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:34px;font-size:15px;color:var(--body)}
+  .avstack{display:flex}
+  .avstack span{width:32px;height:32px;border-radius:50%;margin-left:-9px;border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+  @media(max-width:980px){.masonry{columns:2}}
+  @media(max-width:640px){.masonry{columns:1}}
+
+  /* ---- close (dark) ---- */
+  .close{text-align:center}
+  .close h2{color:#fff;font-size:clamp(40px,6vw,72px)}
+  .close .refrain{font-family:var(--mono);font-size:15px;color:#7C93B4;letter-spacing:.04em;margin:26px 0 34px}
+
+  /* footer */
+  footer{background:var(--navy-3);color:#8FA2BE;padding:56px 0 44px;border-top:1px solid rgba(255,255,255,.06)}
+  .fcols{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+  .fcol h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#617894;font-family:var(--mono);margin:0 0 14px;font-weight:600}
+  .fcol a{display:block;color:#9FB0C9;text-decoration:none;font-size:14px;padding:5px 0}
+  .fcol a:hover{color:#fff}
+  .fbrand{max-width:260px}
+  .fbrand p{font-size:13.5px;color:#617894;margin:12px 0 0}
+  .fsign{margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:#546a86;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20 L12 4 L20 20 Z" fill="#E0883A"/><circle cx="12" cy="15.5" r="2.4" fill="#12223A"/></svg>
+      </span>
+      Signal
+    </div>
+    <div class="navlinks">
+      <a href="#moat">The engine</a>
+      <a href="#passport">Your PR</a>
+      <a href="#types">Game types</a>
+      <a href="#faq">Questions</a>
+      <a href="#proof">Reviews</a>
+    </div>
+    <a href="#get" class="btn btn-dark nav-cta">Get Better Backgammon</a>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">Backed by rollout truth</span>
+      <span class="badge">20 modules · thousands of positions</span>
+      <span class="badge">For serious players</span>
+    </div>
+    <h1>Get the truth.<br>Every move.</h1>
+    <p class="sub">Better Backgammon is the trainer that turns real positions into drills, so the winning move becomes the one you see first.</p>
+    <div class="hero-cta">
+      <a href="#get" class="btn btn-light">Start training <svg class="plane" viewBox="0 0 24 24" fill="none"><path d="M4 20 L12 4 L20 20 Z" fill="#12223A"/></svg></a>
+      <a href="#moat" class="btn" style="background:rgba(255,255,255,.08);color:#fff">See how it works</a>
+    </div>
+    <p class="refrain">The dice are luck. The moves aren't.</p>
+
+    <!-- STAGE: dark board + orbiting insight cards -->
+    <div class="stage">
+      <div class="boardwrap">
+        <img class="board" src="./assets/boards/board-dark-drill-hl.svg" alt="Backgammon drill position on a dark board, best-move checkers ringed">
+      </div>
+
+      <div class="orbit-mobile">
+        <div class="chip g-red c1 float" title="A blunder costs equity">
+          <div class="lbl"><span class="dot"></span>Blunder</div>
+          <div class="val">−0.06 <span style="color:#93A3BE;font-size:12px">equity</span></div>
+        </div>
+
+        <div class="chip g-green c2 float b" title="Computer-verified best move">
+          <div class="lbl"><span class="dot"></span>Best move</div>
+          <div class="val">13/8 13/11</div>
+        </div>
+
+        <div class="chip g-purple c3 float c" title="Your error rate, falling">
+          <div class="lbl"><span class="dot"></span>Your PR</div>
+          <div class="val">8.4 → 4.9</div>
+        </div>
+
+        <div class="chip g-green c4 float" title="Doubled inside the window">
+          <div class="lbl"><span class="dot"></span>Cube</div>
+          <div class="val" style="font-size:15px">Right on time</div>
+        </div>
+
+        <div class="chip g-orange c5 float b" title="The most valuable point">
+          <div class="lbl"><span class="dot"></span>5-point made</div>
+          <div class="val">+0.412</div>
+        </div>
+
+        <div class="chip g-purple c6 float c" title="Rollout depth">
+          <div class="lbl"><span class="dot"></span>Rollout</div>
+          <div class="val">1296 games</div>
+        </div>
+
+        <div class="cube cubepos float b" title="Doubling cube">
+          <svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="16" fill="none" stroke="currentColor" stroke-width="5"/><text x="50" y="67" font-family="ui-monospace,monospace" font-size="46" font-weight="700" text-anchor="middle" fill="currentColor">64</text></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PRESS / QUOTE WALL ================= -->
+<section class="band white">
+  <div class="wrap">
+    <p class="kicker center">Trusted by players who count shots</p>
+    <h2 class="center lead-wide" style="margin:0 auto">The instinct clubs spend years drilling — on demand.</h2>
+    <div class="quote-grid">
+      <div class="qcard">
+        <div class="stars">★★★★★</div>
+        <p>"I'd read Robertie and Woolsey for years. This is the first thing that put the theory in my hands until it became reflex. My PR dropped three points in a month."</p>
+        <div class="who"><b>Tournament regular</b> · 5-point-match circuit</div>
+      </div>
+      <div class="qcard">
+        <div class="stars">★★★★★</div>
+        <p>"XG tells me I blundered after the game. Signal shows me the mistake before I make it again. That's the whole difference."</p>
+        <div class="who"><b>Online grinder</b> · ~40 matches / week</div>
+      </div>
+      <div class="qcard">
+        <div class="stars">★★★★★</div>
+        <p>"Finally understood PRAT — Race, Position, Threats — instead of just reciting it. The cube stopped being a coin flip."</p>
+        <div class="who"><b>Club player</b> · intermediate, climbing</div>
+      </div>
+    </div>
+    <div class="center" style="margin-top:34px;font-family:var(--mono);font-size:13px;color:#9AA3B2">
+      Principles from Woolsey · Robertie · Magriel — drilled, not just read.
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE MOAT ================= -->
+<section class="band navy" id="moat">
+  <div class="wrap">
+    <p class="kicker">The engine</p>
+    <h2 style="max-width:16ch">We show you the mistake before it costs you the match.</h2>
+    <p class="body">XG and GNU are autopsies — they tell you what went wrong after the game is lost. Signal runs the rollout <em>first</em>: you make the call, then watch the exact equity gap open between what you played and what the engine knows is best. Predict, then verify, until the right move is the one your hand reaches for.</p>
+
+    <!-- TRIPLE 1: claim -> number -> visual -->
+    <div class="triple">
+      <div>
+        <p class="claim">Every answer is a rollout, not an opinion.</p>
+        <p class="tbody">"Should you slot the low-value 2-point or build for the high-value 4-point?" There's a right answer, and it isn't taste — it's <span class="mono">1,296</span> rolled-out games deep. You choose. The equity delta is the verdict.</p>
+        <div class="verify-row">
+          <span class="tag g">Verified best</span>
+          <span class="tag r">Blunder −0.06</span>
+        </div>
+      </div>
+      <div class="tvisual">
+        <div class="moverow best">
+          <span class="mv">13/8 13/11</span>
+          <span class="eq">+0.412 · best</span>
+        </div>
+        <div class="moverow">
+          <span class="mv">24/18 13/11</span>
+          <span class="eq" style="color:#9FB0C9">+0.353</span>
+        </div>
+        <div class="moverow bad">
+          <span class="mv">13/8 24/22</span>
+          <span class="eq">−0.061 · blunder</span>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:#7C93B4;margin-top:14px;text-align:right">rollout · 1296 games · 3-ply cubeful</div>
+      </div>
+    </div>
+
+    <!-- TRIPLE 2 -->
+    <div class="triple flip">
+      <div>
+        <p class="claim">Name the principle. Drill it until it's reflex.</p>
+        <p class="tbody">"The 5-point is the most valuable point on the board." You don't memorize a sentence — you make that point in a hundred positions until you feel its <span class="mono">+0.412</span> without counting.</p>
+        <div class="verify-row">
+          <span class="tag g">Pattern locked</span>
+        </div>
+      </div>
+      <div class="tvisual">
+        <img src="./assets/boards/board-dark-opening.svg" alt="Opening position on the dark board">
+      </div>
+    </div>
+
+    <!-- TRIPLE 3: PRAT / cube -->
+    <div class="triple">
+      <div>
+        <p class="claim">Turn the cube from a coin flip into a calculation.</p>
+        <p class="tbody">Run <b>PRAT</b> — Race, Position, Threats — before you touch it. Learn the racing gate cold: the <span class="mono">8-9-12</span> rule — <span class="mono">~8%</span> lead you can double, <span class="mono">9%</span> is the window's center, <span class="mono">12%+</span> is a pass. And when you genuinely can't tell take from pass, Woolsey's Law: <em>double.</em></p>
+        <div class="verify-row">
+          <span class="tag g">8% double</span>
+          <span class="tag g">9% center</span>
+          <span class="tag r">12% pass</span>
+        </div>
+      </div>
+      <div class="tvisual" style="text-align:center">
+        <div class="cube" style="position:static;display:inline-grid;margin:6px auto 18px;width:88px;height:88px">
+          <svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="16" fill="none" stroke="currentColor" stroke-width="5"/><text x="50" y="67" font-family="ui-monospace,monospace" font-size="46" font-weight="700" text-anchor="middle" fill="currentColor">64</text></svg>
+        </div>
+        <div class="moverow best" style="text-align:left">
+          <span class="mv" style="font-size:14px">Race + Position + Threats</span>
+          <span class="eq">DOUBLE</span>
+        </div>
+        <div class="moverow" style="text-align:left">
+          <span class="mv" style="font-size:14px;color:#9FB0C9">Pip lead 9%</span>
+          <span class="eq" style="color:#5BE58E">window center</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KILL FRICTION ================= -->
+<section class="band white">
+  <div class="wrap">
+    <p class="kicker">No setup, no textbook</p>
+    <h2 class="lead-wide">Start in seconds. First drill before your coffee's cool.</h2>
+    <p class="body">This isn't a textbook you read once. It's a toolkit — interactive, visual, and built for learning by doing. The lessons are packed with board positions, not walls of text. Open it, pick a weakness, and start deciding.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">01</div>
+        <h3>Open a real position</h3>
+        <p>A live board with an actual roll and an actual decision — no abstract diagrams, no reading assignment.</p>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <h3>Make the call</h3>
+        <p>Play the move you'd play at the table. Commit before you see the answer — that's where the learning lives.</p>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <h3>See the equity</h3>
+        <p>The rollout reveals the best move and the exact equity you kept or lost. Understand why, then the next drill.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PASSPORT / PR ================= -->
+<section class="band navy" id="passport">
+  <div class="wrap">
+    <p class="kicker">Your progress, one honest number</p>
+    <h2 style="max-width:15ch">Your PR history is a passport of how far you've come.</h2>
+    <p class="body">Your PR is your error rate — the average equity you throw away per decision. The bots play near <span class="mono">0</span>. Most players live at <span class="mono">8–12</span>. Every drill you clear pulls it down, and Signal keeps the whole descent so you can look back on it.</p>
+
+    <div class="passport">
+      <div class="prpanel">
+        <div class="cap">Performance rating · last 90 days</div>
+        <div class="prbig">4.9<small> PR</small></div>
+        <div style="font-family:var(--mono);font-size:13px;color:#5BE58E">▼ 3.5 since you started at 8.4</div>
+        <div class="prbars">
+          <div class="bar" style="height:96%"></div>
+          <div class="bar" style="height:88%"></div>
+          <div class="bar" style="height:81%"></div>
+          <div class="bar" style="height:74%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:57%"></div>
+          <div class="bar" style="height:52%"></div>
+        </div>
+        <div class="prscale"><span>8.4</span><span>→ world class 2–4</span></div>
+        <div class="prmeta">
+          <span class="pmchip">Cube errors ▼ 41%</span>
+          <span class="pmchip">Best-move rate 78%</span>
+          <span class="pmchip">1,204 drills cleared</span>
+        </div>
+      </div>
+      <div>
+        <h3 style="color:#fff;max-width:16ch">A record you'll actually want to scroll back through.</h3>
+        <p class="body">World class sits at <span class="mono">2–4</span>. A strong club player, <span class="mono">5–7</span>. Intermediate, <span class="mono">8–12</span>. You don't guess where you are — you watch the line fall. Follow your curiosity and your weaknesses; the best players never stop learning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BREADTH / GAME TYPES ================= -->
+<section class="band white" id="types">
+  <div class="wrap">
+    <p class="kicker">Every game type. Every position.</p>
+    <h2 class="lead-wide">A move that's brilliant in a blitz might be terrible in a holding game.</h2>
+    <p class="body">Strong players recognize what kind of game they're in and adjust accordingly. Every position tends toward a game type — Signal teaches you to read which one you're in, then trains the right instincts for each. This is the heart of the curriculum.</p>
+
+    <div class="gt-grid">
+      <div class="gt">
+        <div class="ico i-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h15"/><path d="M13 6l6 6-6 6"/></svg></div>
+        <h3>Racing</h3>
+        <p>Pure pip counts. In a race, pips are everything — no contact, only the count.</p>
+        <span class="eq">module 06 · "when you run, go far"</span>
+      </div>
+      <div class="gt">
+        <div class="ico i-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M6 8h6"/><path d="M5 17a7 7 0 0 0 14 0"/></svg></div>
+        <h3>Holding games</h3>
+        <p>Sit on an anchor, wait for the shot. Count shots before you leave one.</p>
+        <span class="eq">module 07 · anchors &amp; timing</span>
+      </div>
+      <div class="gt">
+        <div class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" stroke="none"/></svg></div>
+        <h3>Blitzes</h3>
+        <p>Attack the entry, close the board. Hit loose when ahead and never let up.</p>
+        <span class="eq">module 08 · attack &amp; closeout</span>
+      </div>
+      <div class="gt">
+        <div class="ico i-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="9" width="4" height="11"/><rect x="10" y="5" width="4" height="15"/><rect x="17" y="9" width="4" height="11"/></svg></div>
+        <h3>Priming games</h3>
+        <p>Build the wall, trap the checker. The bar-point starts a prime.</p>
+        <span class="eq">module 09 · six-prime mechanics</span>
+      </div>
+      <div class="gt">
+        <div class="ico i-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/><path d="M20 12 9 23" opacity=".4"/></svg></div>
+        <h3>Back games</h3>
+        <p>Down but not out — hold two anchors and time the crunch for one last shot.</p>
+        <span class="eq">module 10 · timing &amp; the hit</span>
+      </div>
+      <div class="gt">
+        <div class="ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M7 18V9m5 9V6m5 12v-7"/><path d="M4 14l5-4 4 3 5-6" opacity=".5"/></svg></div>
+        <h3>Endgame contact</h3>
+        <p>Bear off under fire without leaving the shot that loses it all.</p>
+        <span class="eq">module 11 · safe bear-off</span>
+      </div>
+    </div>
+
+    <!-- ladder -->
+    <div style="margin-top:64px">
+      <p class="kicker">20 modules · four stages</p>
+      <div class="ladder">
+        <div class="lgroup">
+          <div class="t">Foundations</div>
+          <div class="r">modules 1–5</div>
+          <ul>
+            <li>Opening Rolls</li><li>Slotting</li><li>Splitting &amp; Running</li><li>Point Making</li><li>Reading the Opponent</li>
+          </ul>
+        </div>
+        <div class="lgroup">
+          <div class="t">Game Types</div>
+          <div class="r">modules 6–11</div>
+          <ul>
+            <li>Pure Racing</li><li>Holding Games</li><li>Blitzes</li><li>Priming Games</li><li>Back Games</li><li>Endgame Contact</li>
+          </ul>
+        </div>
+        <div class="lgroup">
+          <div class="t">Advanced Decisions</div>
+          <div class="r">modules 12–15</div>
+          <ul>
+            <li>Hitting &amp; Shot-Leaving</li><li>Gammon Play</li><li>Defensive Play</li><li>Bar Play</li>
+          </ul>
+        </div>
+        <div class="lgroup">
+          <div class="t">Cube Strategy</div>
+          <div class="r">modules 16–20</div>
+          <ul>
+            <li>Cube Basics</li><li>Racing Cube</li><li>Positional Cube</li><li>Advanced Cube</li><li>Cube-Aware Play</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="band navy" id="faq">
+  <div class="wrap">
+    <p class="kicker center">For the skeptic</p>
+    <h2 class="center lead-wide" style="margin:0 auto;color:#fff">Fair questions before you commit.</h2>
+    <div class="faq">
+      <div class="fitem">
+        <button class="fq">Isn't this just XG or GNU Backgammon?</button>
+        <div class="fa"><p>Those are analyzers — they grade the game after it's over. Signal is the bridge from that engine truth to your intuition. You decide first, in a real position, and the rollout answers immediately. XG tells you that you blundered; Signal drills you until you stop.</p></div>
+      </div>
+      <div class="fitem">
+        <button class="fq">I already know the theory. I've read the books.</button>
+        <div class="fa"><p>So had most of our players. Knowing "the 5-point is the most valuable point on the board" and <em>feeling</em> its <span class="mono">+0.412</span> across a hundred live positions are different skills. Repetition builds pattern recognition. The theory is the map; the drills are the miles.</p></div>
+      </div>
+      <div class="fitem">
+        <button class="fq">Does it play the game for me?</button>
+        <div class="fa"><p>No. It's not a bot that plays for you and it's not a post-game report. It's a curriculum: real positions, computer-verified best moves, and the exact equity cost of error — trained until recognition is automatic at your own table.</p></div>
+      </div>
+      <div class="fitem">
+        <button class="fq">Will it actually move my PR?</button>
+        <div class="fa"><p>PR is your error rate — the average equity you throw away per decision. It only falls when your decisions get better, position by position. Every drill you clear pulls it toward the bots at <span class="mono">0</span>. Signal keeps the history so you can see it happen, not just hope it did.</p></div>
+      </div>
+      <div class="fitem">
+        <button class="fq">Is it only for tournament players?</button>
+        <div class="fa"><p>It's built for serious players, but it meets you where you are. Foundations start at 15 opening rolls; Cube Strategy ends at cube-aware checker play. Follow your curiosity and your weaknesses — beginners climbing and club regulars sharpening both live in the same 20 modules.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOCIAL PROOF ================= -->
+<section class="band white" id="proof">
+  <div class="wrap">
+    <p class="kicker center">From beginners to tournament regulars</p>
+    <h2 class="center lead-wide" style="margin:0 auto">People who track PR, track their Signal streak.</h2>
+    <div class="masonry">
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#8B5CF6">D</div><div><div class="nm">Dana R.</div><div class="hn">PR <span style="color:#8B5CF6">11.2 → 6.1</span></div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>Six weeks. My cube errors dropped by nearly half and I finally stopped bailing on double/takes I should've hammered. Woolsey's Law made sense the day I felt it.</p>
+      </div>
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#E0883A">M</div><div><div class="nm">Marcus V.</div><div class="hn">club, 2nd board</div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>I've owned every backgammon book on the shelf. None of them made me <em>decide</em>. Deciding before the answer shows up is the whole trick, and it's the one thing print can't do.</p>
+      </div>
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#1FBF5C">P</div><div><div class="nm">Priya S.</div><div class="hn">online grinder</div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>The game-type framing rewired me. I used to play every position like a race. Now I know when I'm in a holding game and I hold. My <span class="mono">PR 4.9</span> agrees.</p>
+      </div>
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#B24BF3">T</div><div><div class="nm">Tomas L.</div><div class="hn">tournament regular</div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>Two of us in the club use it before events now. The priming module alone fixed how I read a broken prime. Bar-point first, every time.</p>
+      </div>
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#12223A">K</div><div><div class="nm">Kenji A.</div><div class="hn">intermediate, climbing</div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>"Count shots before you leave one" was a sentence I ignored for years. Drilled a hundred times, it's now the first thing I do. Left way fewer free shots last weekend.</p>
+      </div>
+      <div class="tw">
+        <div class="hd"><div class="av" style="background:#8B5CF6">R</div><div><div class="nm">Renée F.</div><div class="hn">PR <span style="color:#8B5CF6">8.9 → 5.4</span></div></div></div>
+        <div class="stars">★★★★★</div>
+        <p>The honesty is the addictive part. It won't flatter you — it shows the exact equity you gave away, then hands you the next position. I can't stop pulling the number down.</p>
+      </div>
+    </div>
+    <div class="proofpill">
+      <div class="avstack">
+        <span style="background:#8B5CF6">D</span><span style="background:#E0883A">M</span><span style="background:#1FBF5C">P</span><span style="background:#B24BF3">T</span>
+      </div>
+      From first opening roll to the cube in a money game — players at every level are pulling their PR down.
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLOSE ================= -->
+<section class="band navy close" id="get">
+  <div class="wrap">
+    <h2>Play the truth.</h2>
+    <p class="body" style="margin:22px auto 0;color:var(--body-dark);max-width:44ch">Twenty modules. Thousands of real positions. One number that only moves when you actually get better. Open the first drill now.</p>
+    <p class="refrain">The dice are luck. The moves aren't.</p>
+    <a href="#" class="btn btn-light" style="margin-top:8px">Get Better Backgammon <svg class="plane" viewBox="0 0 24 24" fill="none"><path d="M4 20 L12 4 L20 20 Z" fill="#12223A"/></svg></a>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <div class="brand" style="color:#EAF0FA">
+          <span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20 L12 4 L20 20 Z" fill="#E0883A"/><circle cx="12" cy="15.5" r="2.4" fill="#12223A"/></svg></span>
+          Signal
+        </div>
+        <p>Better Backgammon. The bridge from engine truth to trained intuition — for players who count shots.</p>
+      </div>
+      <div class="fcol">
+        <h4>Curriculum</h4>
+        <a href="#types">Foundations</a>
+        <a href="#types">Game Types</a>
+        <a href="#types">Advanced Decisions</a>
+        <a href="#types">Cube Strategy</a>
+      </div>
+      <div class="fcol">
+        <h4>Compare</h4>
+        <a href="#">eXtreme Gammon</a>
+        <a href="#">GNU Backgammon</a>
+        <a href="#">Post-game analysis</a>
+      </div>
+      <div class="fcol">
+        <h4>More</h4>
+        <a href="#faq">Questions</a>
+        <a href="#passport">The PR metric</a>
+        <a href="#proof">Reviews</a>
+        <a href="#get">Get started</a>
+      </div>
+    </div>
+    <div class="fsign">The dice are luck. The moves aren't.</div>
+  </div>
+</footer>
+
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.fq').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var ans = btn.nextElementSibling;
+      var open = item.classList.contains('open');
+      document.querySelectorAll('.fitem.open').forEach(function(o){
+        o.classList.remove('open'); o.querySelector('.fa').style.maxHeight = null;
+      });
+      if(!open){ item.classList.add('open'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+    });
+  });
+</script>
+</body>
+</html>
